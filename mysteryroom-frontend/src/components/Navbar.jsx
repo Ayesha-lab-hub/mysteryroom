@@ -1,11 +1,18 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Search, FolderGit2, History, LogOut, ShieldCheck, User } from 'lucide-react';
+import { Search, FolderGit2, History, LogOut, ShieldCheck, User, Volume2, VolumeX } from 'lucide-react';
+import { sfx } from '../utils/soundEffects';
 
 export const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
+  const [muted, setMuted] = React.useState(false);
+
+  const toggleSound = () => {
+    const isM = sfx.toggleMute();
+    setMuted(isM);
+  };
 
   if (!isAuthenticated) return null;
 
@@ -132,6 +139,16 @@ export const Navbar = () => {
               </div>
             </div>
           </div>
+
+          {/* SFX Mute Toggle */}
+          <button
+            onClick={toggleSound}
+            className="btn btn-secondary btn-sm"
+            title={muted ? "Unmute Audio Effects" : "Mute Audio Effects"}
+            style={{ padding: '0.45rem', borderRadius: '50%' }}
+          >
+            {muted ? <VolumeX size={16} color="var(--coral)" /> : <Volume2 size={16} color="var(--emerald)" />}
+          </button>
 
           <button
             onClick={logout}

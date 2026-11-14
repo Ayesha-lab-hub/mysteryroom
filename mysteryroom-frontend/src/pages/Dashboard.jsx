@@ -9,6 +9,10 @@ import { EvidenceCard } from '../components/EvidenceCard';
 import { PuzzleCard } from '../components/PuzzleCard';
 import { SkeletonLoader } from '../components/SkeletonLoader';
 import { EmptyState } from '../components/EmptyState';
+import { CaseHeroBanner } from '../components/ThemedThumbnails';
+import { RadioChatter } from '../components/RadioChatter';
+import { EvidenceDiscoveryModal } from '../components/EvidenceDiscoveryModal';
+import { sfx } from '../utils/soundEffects';
 import {
   MapPin,
   FileSearch,
@@ -18,7 +22,8 @@ import {
   ArrowLeft,
   Gavel,
   CheckCircle2,
-  Sparkles
+  Sparkles,
+  Radio
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -29,6 +34,7 @@ export const Dashboard = () => {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('locations'); // 'locations' | 'evidence' | 'suspects' | 'puzzles'
+  const [discoveryModal, setDiscoveryModal] = useState({ isOpen: false, evidence: [], locationName: '' });
 
   const fetchDashboard = async () => {
     try {
@@ -51,9 +57,11 @@ export const Dashboard = () => {
     try {
       const result = await investigationsApi.investigateLocation(id, locationId);
       if (result.newlyDiscoveredEvidence && result.newlyDiscoveredEvidence.length > 0) {
-        toast.success(`Search successful! Uncovered ${result.newlyDiscoveredEvidence.length} new evidence clue(s)!`, {
-          icon: '🔎',
-          duration: 4000
+        sfx.playEvidenceFound();
+        setDiscoveryModal({
+          isOpen: true,
+          evidence: result.newlyDiscoveredEvidence,
+          locationName: result.locationName
         });
       } else {
         toast(result.message || 'Area thoroughly searched. No additional clues found.', {
@@ -78,6 +86,11 @@ export const Dashboard = () => {
     return result;
   };
 
+  const handleTabChange = (tabId) => {
+    sfx.playClick();
+    setActiveTab(tabId);
+  };
+
   if (loading) {
     return (
       <div style={{ padding: '2.5rem 0' }}>
@@ -91,17 +104,17 @@ export const Dashboard = () => {
   if (!dashboard) return null;
 
   const tabs = [
-    { id: 'locations', label: 'Locations', count: dashboard.locations.length, icon: <MapPin size={18} /> },
-    { id: 'evidence', label: 'Evidence', count: `${dashboard.discoveredEvidenceCount}/${dashboard.totalEvidenceCount}`, icon: <FileSearch size={18} /> },
-    { id: 'suspects', label: 'Suspects', count: dashboard.suspects.length, icon: <Users size={18} /> },
-    { id: 'puzzles', label: 'Ciphers & Puzzles', count: `${dashboard.solvedPuzzleCount}/${dashboard.totalPuzzleCount}`, icon: <KeyRound size={18} /> },
+    { id: 'locations', label: 'Crime Scenes', count: dashboard.locations.length, icon: <MapPin size={18} /> },
+    { id: 'evidence', label: 'Evidence Dossier', count: `${dashboard.discoveredEvidenceCount}/${dashboard.totalEvidenceCount}`, icon: <FileSearch size={18} /> },
+    { id: 'suspects', label: 'Suspects & Interrogation', count: dashboard.suspects.length, icon: <Users size={18} /> },
+    { id: 'puzzles', label: 'Ciphers & Decryption', count: `${dashboard.solvedPuzzleCount}/${dashboard.totalPuzzleCount}`, icon: <KeyRound size={18} /> },
   ];
 
   return (
-    <div style={{ padding: '2rem 0', minHeight: '85vh' }}>
+    <div style={{ padding: '1.75rem 0 5rem 0', minHeight: '85vh', position: 'relative' }}>
       <div className="container">
         {/* Navigation Breadcrumb */}
-        <div style={{ marginBottom: '1.25rem' }}>
+        <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link
             to="/cases"
             style={{
@@ -115,7 +128,22 @@ export const Dashboard = () => {
           >
             <ArrowLeft size={16} /> Back to Case Directory
           </Link>
+
+          <span style={{
+            fontSize: '0.75rem',
+            fontFamily: 'var(--font-tech)',
+            color: 'var(--cyan)',
+            padding: '0.25rem 0.65rem',
+            borderRadius: 'var(--radius-sm)',
+            border: '1px solid rgba(34, 211, 238, 0.3)',
+            background: 'rgba(34, 211, 238, 0.08)'
+          }}>
+            SECURITY LEVEL: CONFIDENTIAL
+          </span>
         </div>
+
+        {/* Themed Artwork Hero Banner */}
+        <CaseHeroBanner title={dashboard.title} caseNumber={dashboard.caseNumber} />
 
         {/* Top Case Intelligence Dossier Header */}
         <motion.div
@@ -140,7 +168,7 @@ export const Dashboard = () => {
             flexWrap: 'wrap',
             gap: '1.25rem'
           }}>
-            <div>
+            <div style={{ flexGrow: 1, maxWidth: '820px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
                 <span style={{
                   fontFamily: 'var(--font-tech)',
@@ -161,11 +189,7 @@ export const Dashboard = () => {
                 )}
               </div>
 
-              <h1 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.35rem)', color: '#FFFFFF', marginBottom: '0.5rem' }}>
-                {dashboard.title}
-              </h1>
-
-              <p style={{ color: 'var(--text-light)', fontSize: '0.95rem', maxWidth: '800px', lineHeight: 1.6 }}>
+              <p style={{ color: 'var(--text-light)', fontSize: '0.95rem', lineHeight: 1.6 }}>
                 {dashboard.description}
               </p>
             </div>
@@ -187,11 +211,12 @@ export const Dashboard = () => {
                   className="btn btn-primary btn-lg"
                   style={{
                     boxShadow: '0 4px 20px var(--secondary-glow)',
-                    background: 'linear-gradient(135deg, var(--secondary), var(--primary))'
+                    background: 'linear-gradient(135deg, var(--secondary), var(--primary))',
+                    gap: '0.65rem'
                   }}
                 >
                   <Gavel size={20} />
-                  Make Accusation
+                  Enter Accusation Chamber
                 </button>
               )}
             </div>
@@ -199,7 +224,7 @@ export const Dashboard = () => {
 
           {/* Animated Progress Bar */}
           <div style={{ maxWidth: '650px', width: '100%' }}>
-            <ProgressBar percentage={dashboard.progressPercentage} label="Investigation Completion" />
+            <ProgressBar percentage={dashboard.progressPercentage} label="Forensic Investigation Completion" />
           </div>
         </motion.div>
 
@@ -217,7 +242,7 @@ export const Dashboard = () => {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -226,7 +251,7 @@ export const Dashboard = () => {
                   borderRadius: 'var(--radius-md) var(--radius-md) 0 0',
                   border: 'none',
                   borderBottom: isTabActive ? '3px solid var(--primary)' : '3px solid transparent',
-                  backgroundColor: isTabActive ? 'rgba(124, 92, 255, 0.15)' : 'transparent',
+                  backgroundColor: isTabActive ? 'rgba(124, 92, 255, 0.2)' : 'transparent',
                   color: isTabActive ? '#FFFFFF' : 'var(--text-light)',
                   fontFamily: 'var(--font-heading)',
                   fontSize: '0.85rem',
@@ -324,14 +349,14 @@ export const Dashboard = () => {
                 <EmptyState
                   icon={<FileSearch size={44} color="var(--primary)" />}
                   title="No Evidence Uncovered Yet"
-                  description="You haven't found any forensic evidence. Switch to the Locations tab and investigate a crime scene!"
+                  description="You haven't found any forensic evidence. Switch to the Crime Scenes tab and investigate a location!"
                   action={
                     <button
-                      onClick={() => setActiveTab('locations')}
+                      onClick={() => handleTabChange('locations')}
                       className="btn btn-accent btn-sm"
                     >
                       <MapPin size={16} />
-                      Go to Locations
+                      Go to Crime Scenes
                     </button>
                   }
                 />
@@ -372,7 +397,7 @@ export const Dashboard = () => {
               <div style={{ marginBottom: '1.5rem' }}>
                 <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF' }}>Persons of Interest</h3>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  Cross-examine suspect statements and alibis against the evidence you have collected.
+                  Cross-examine suspect statements and alibis against the evidence you have collected. Click "Interrogate" for interactive questioning.
                 </p>
               </div>
 
@@ -385,6 +410,7 @@ export const Dashboard = () => {
                   <SuspectCard
                     key={suspect.id}
                     suspect={suspect}
+                    onAccuseFast={(sId) => navigate(`/investigation/${dashboard.id}/accuse`)}
                   />
                 ))}
               </div>
@@ -424,6 +450,17 @@ export const Dashboard = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Dramatic Evidence Discovery Pop-up Modal */}
+      <EvidenceDiscoveryModal
+        isOpen={discoveryModal.isOpen}
+        onClose={() => setDiscoveryModal({ isOpen: false, evidence: [], locationName: '' })}
+        evidenceList={discoveryModal.evidence}
+        locationName={discoveryModal.locationName}
+      />
+
+      {/* Live Detective Police Wire Chatter Dock */}
+      <RadioChatter />
     </div>
   );
 };

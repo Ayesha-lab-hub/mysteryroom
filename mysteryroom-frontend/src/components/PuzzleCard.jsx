@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Key, Lightbulb, CheckCircle2, Lock, Unlock, HelpCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { sfx } from '../utils/soundEffects';
 
 export const PuzzleCard = ({ puzzle, onSolve }) => {
   const [answer, setAnswer] = useState('');
@@ -17,14 +18,17 @@ export const PuzzleCard = ({ puzzle, onSolve }) => {
     try {
       const result = await onSolve(puzzle.id, answer.trim());
       if (result.correct) {
+        sfx.playPuzzleSuccess();
         toast.success(result.message || 'Encryption cracked!');
         setAnswer('');
       } else {
+        sfx.playError();
         setShake(true);
         setTimeout(() => setShake(false), 500);
         toast.error(result.message || 'Incorrect passcode. Try again!');
       }
     } catch (err) {
+      sfx.playError();
       setShake(true);
       setTimeout(() => setShake(false), 500);
       const msg = err.response?.data?.message || 'Failed to submit answer';

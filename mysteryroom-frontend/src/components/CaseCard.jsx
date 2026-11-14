@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, RotateCcw, Award, ChevronRight, ShieldAlert } from 'lucide-react';
+import { Play, RotateCcw, Award, ChevronRight, ShieldAlert, Cpu, Search } from 'lucide-react';
+import { sfx } from '../utils/soundEffects';
 
 export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
   const getDifficultyBadge = (diff) => {
@@ -27,6 +28,11 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
     }
   };
 
+  const handleAction = (callback, id) => {
+    sfx.playClick();
+    callback(id);
+  };
+
   return (
     <motion.div
       whileHover={{ y: -6 }}
@@ -36,33 +42,84 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '1.75rem',
+        padding: '0',
+        overflow: 'hidden',
         position: 'relative',
+        border: mysteryCase.playerStatus === 'IN_PROGRESS'
+          ? '1px solid var(--amber)'
+          : mysteryCase.playerStatus === 'COMPLETED'
+          ? '1px solid var(--emerald)'
+          : '1px solid var(--glass-border)'
       }}
     >
       <div className="glass-card-glow" />
 
-      <div>
-        {/* Top Header: Case Number & Status */}
+      {/* Themed Case Card Top Artwork Banner */}
+      <div style={{
+        height: '110px',
+        width: '100%',
+        background: 'linear-gradient(135deg, #181238 0%, #291845 50%, #0d1b33 100%)',
+        position: 'relative',
+        overflow: 'hidden',
+        borderBottom: '1px solid var(--glass-border)'
+      }}>
+        <svg viewBox="0 0 340 110" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
+          <circle cx="80" cy="55" r="45" fill="#7C5CFF" opacity="0.3" filter="blur(20px)" />
+          <circle cx="260" cy="55" r="45" fill="#FF5CA8" opacity="0.25" filter="blur(20px)" />
+          {/* Fingerprint contour */}
+          <path d="M 40 50 A 25 25 0 0 1 90 50 A 25 25 0 0 1 40 50 M 46 50 A 19 19 0 0 1 84 50" fill="none" stroke="#22D3EE" strokeWidth="2" opacity="0.4" />
+          {/* USB Hologram */}
+          <rect x="220" y="35" width="55" height="28" rx="6" fill="#18133b" stroke="#FF5CA8" strokeWidth="2" opacity="0.8" />
+          <rect x="275" y="41" width="16" height="16" rx="2" fill="#94a3b8" />
+          <circle cx="235" cy="49" r="3" fill="#22D3EE" />
+        </svg>
+
+        {/* Diagonal Crime Tape Badge */}
         <div style={{
+          position: 'absolute',
+          top: '12px',
+          right: '-25px',
+          transform: 'rotate(20deg)',
+          backgroundColor: '#FBBF24',
+          color: '#0B092B',
+          fontFamily: 'var(--font-heading)',
+          fontWeight: 900,
+          fontSize: '0.65rem',
+          letterSpacing: '0.15em',
+          padding: '0.2rem 2rem',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.5)',
+          userSelect: 'none'
+        }}>
+          CRIME DOSSIER
+        </div>
+
+        {/* Case Number Badge */}
+        <div style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '16px',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '1rem'
+          gap: '0.5rem'
         }}>
           <span style={{
             fontFamily: 'var(--font-tech)',
             fontSize: '0.85rem',
             color: 'var(--cyan)',
             letterSpacing: '0.1em',
-            fontWeight: 700
+            fontWeight: 800,
+            textShadow: '0 0 10px var(--cyan-glow)'
           }}>
             {mysteryCase.caseNumber}
           </span>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            {getDifficultyBadge(mysteryCase.difficulty)}
-            {getStatusChip(mysteryCase.playerStatus)}
-          </div>
+          {getDifficultyBadge(mysteryCase.difficulty)}
+        </div>
+      </div>
+
+      <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+        {/* Status chip */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
+          {getStatusChip(mysteryCase.playerStatus)}
         </div>
 
         {/* Case Title */}
@@ -88,48 +145,46 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
         }}>
           {mysteryCase.description}
         </p>
-      </div>
 
-      {/* Action Footer */}
-      <div style={{
-        display: 'flex',
-        gap: '0.75rem',
-        marginTop: 'auto',
-        paddingTop: '1rem',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)'
-      }}>
-        {mysteryCase.playerStatus === 'NOT_STARTED' && (
-          <button
-            onClick={() => onStartOrResume(mysteryCase.id)}
-            className="btn btn-primary"
-            style={{ width: '100%' }}
-          >
-            <Play size={16} fill="currentColor" />
-            Accept Case
-          </button>
-        )}
+        {/* Action Footer */}
+        <div style={{
+          marginTop: 'auto',
+          paddingTop: '1rem',
+          borderTop: '1px solid rgba(255, 255, 255, 0.08)'
+        }}>
+          {mysteryCase.playerStatus === 'NOT_STARTED' && (
+            <button
+              onClick={() => handleAction(onStartOrResume, mysteryCase.id)}
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+            >
+              <Play size={16} fill="currentColor" />
+              Accept Case (Begin Investigation)
+            </button>
+          )}
 
-        {mysteryCase.playerStatus === 'IN_PROGRESS' && (
-          <button
-            onClick={() => onStartOrResume(mysteryCase.id)}
-            className="btn btn-accent"
-            style={{ width: '100%' }}
-          >
-            <RotateCcw size={16} />
-            Resume Investigation
-          </button>
-        )}
+          {mysteryCase.playerStatus === 'IN_PROGRESS' && (
+            <button
+              onClick={() => handleAction(onStartOrResume, mysteryCase.id)}
+              className="btn btn-accent"
+              style={{ width: '100%' }}
+            >
+              <RotateCcw size={16} />
+              Resume Investigation Board
+            </button>
+          )}
 
-        {mysteryCase.playerStatus === 'COMPLETED' && (
-          <button
-            onClick={() => onViewResult(mysteryCase.latestInvestigationId || mysteryCase.activeInvestigationId)}
-            className="btn btn-secondary"
-            style={{ width: '100%', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--emerald)' }}
-          >
-            <Award size={16} />
-            View Outcome
-          </button>
-        )}
+          {mysteryCase.playerStatus === 'COMPLETED' && (
+            <button
+              onClick={() => handleAction(onViewResult, mysteryCase.latestInvestigationId || mysteryCase.activeInvestigationId)}
+              className="btn btn-secondary"
+              style={{ width: '100%', borderColor: 'rgba(52, 211, 153, 0.4)', color: 'var(--emerald)' }}
+            >
+              <Award size={16} />
+              Review Case Verdict
+            </button>
+          )}
+        </div>
       </div>
     </motion.div>
   );

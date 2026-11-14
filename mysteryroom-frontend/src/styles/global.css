@@ -177,7 +177,33 @@ a:hover {
 
 .glass-card:hover {
   border-color: var(--glass-border-hover);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(124, 92, 255, 0.15);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(124, 92, 255, 0.25);
+}
+
+/* Cyber card laser hover line */
+.glass-card::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(
+    45deg,
+    transparent 45%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 55%
+  );
+  transform: rotate(-45deg);
+  transition: all 0.75s ease;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glass-card:hover::after {
+  opacity: 1;
+  top: 100%;
+  left: 100%;
 }
 
 .glass-card-glow {
