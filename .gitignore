@@ -1,0 +1,14 @@
+# Dependencies & Build artifacts
+.tools/
+mysteryroom-backend/target/
+mysteryroom-backend/.mvn/
+mysteryroom-frontend/node_modules/
+mysteryroom-frontend/dist/
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+Thumbs.db
