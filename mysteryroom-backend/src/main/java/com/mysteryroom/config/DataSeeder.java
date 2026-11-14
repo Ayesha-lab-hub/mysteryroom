@@ -14,22 +14,47 @@ public class DataSeeder implements CommandLineRunner {
     private final LocationRepository locationRepository;
     private final PuzzleRepository puzzleRepository;
     private final EvidenceRepository evidenceRepository;
+    private final UserRepository userRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     public DataSeeder(MysteryCaseRepository caseRepository,
                       SuspectRepository suspectRepository,
                       LocationRepository locationRepository,
                       PuzzleRepository puzzleRepository,
-                      EvidenceRepository evidenceRepository) {
+                      EvidenceRepository evidenceRepository,
+                      UserRepository userRepository,
+                      org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         this.caseRepository = caseRepository;
         this.suspectRepository = suspectRepository;
         this.locationRepository = locationRepository;
         this.puzzleRepository = puzzleRepository;
         this.evidenceRepository = evidenceRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
+        // Seed default demo user accounts if none exist
+        if (userRepository.count() == 0) {
+            User demoDetective = new User(
+                "detective",
+                "detective@mysteryroom.local",
+                passwordEncoder.encode("password123"),
+                "PLAYER"
+            );
+            userRepository.save(demoDetective);
+
+            User sherlock = new User(
+                "sherlock",
+                "sherlock@mysteryroom.local",
+                passwordEncoder.encode("password123"),
+                "PLAYER"
+            );
+            userRepository.save(sherlock);
+        }
+
         if (caseRepository.count() > 0) {
             return;
         }

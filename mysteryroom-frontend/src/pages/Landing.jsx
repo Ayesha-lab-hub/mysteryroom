@@ -356,6 +356,38 @@ export const Landing = () => {
                 </>
               )}
             </button>
+
+            {isLogin && (
+              <div style={{
+                marginTop: '1.25rem',
+                padding: '0.65rem 0.85rem',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'rgba(34, 211, 238, 0.08)',
+                border: '1px dashed rgba(34, 211, 238, 0.3)',
+                fontSize: '0.75rem',
+                color: 'var(--cyan)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <span>Demo: <strong>detective</strong> / <strong>password123</strong></span>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ username: 'detective', email: '', password: 'password123' })}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#FFFFFF',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: '0.75rem',
+                    fontWeight: 600
+                  }}
+                >
+                  Auto-Fill
+                </button>
+              </div>
+            )}
           </form>
         </motion.div>
       </div>
