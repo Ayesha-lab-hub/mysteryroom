@@ -12,6 +12,7 @@ import { EmptyState } from '../components/EmptyState';
 import { CaseHeroBanner } from '../components/ThemedThumbnails';
 import { RadioChatter } from '../components/RadioChatter';
 import { EvidenceDiscoveryModal } from '../components/EvidenceDiscoveryModal';
+import { InteractiveSceneExplorer } from '../components/InteractiveSceneExplorer';
 import { sfx } from '../utils/soundEffects';
 import {
   MapPin,
@@ -35,6 +36,7 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('locations'); // 'locations' | 'evidence' | 'suspects' | 'puzzles'
   const [discoveryModal, setDiscoveryModal] = useState({ isOpen: false, evidence: [], locationName: '' });
+  const [selectedLocationForExplorer, setSelectedLocationForExplorer] = useState(null);
 
   const fetchDashboard = async () => {
     try {
@@ -63,16 +65,19 @@ export const Dashboard = () => {
           evidence: result.newlyDiscoveredEvidence,
           locationName: result.locationName
         });
-      } else {
+      } else if (!selectedLocationForExplorer) {
         toast(result.message || 'Area thoroughly searched. No additional clues found.', {
           icon: '📍'
         });
       }
       // Refresh dashboard state
       await fetchDashboard();
+      return result;
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to investigate location';
-      toast.error(msg);
+      if (!selectedLocationForExplorer) {
+        toast.error(msg);
+      }
     }
   };
 
@@ -310,6 +315,7 @@ export const Dashboard = () => {
                     key={loc.id}
                     location={loc}
                     onInvestigate={handleInvestigateLocation}
+                    onOpenExplorer={(l) => setSelectedLocationForExplorer(l)}
                   />
                 ))}
               </div>
@@ -457,6 +463,16 @@ export const Dashboard = () => {
         onClose={() => setDiscoveryModal({ isOpen: false, evidence: [], locationName: '' })}
         evidenceList={discoveryModal.evidence}
         locationName={discoveryModal.locationName}
+      />
+
+      {/* Interactive Point-and-Click Crime Scene Explorer */}
+      <InteractiveSceneExplorer
+        location={selectedLocationForExplorer}
+        isOpen={Boolean(selectedLocationForExplorer)}
+        onClose={() => setSelectedLocationForExplorer(null)}
+        onInvestigate={handleInvestigateLocation}
+        discoveredEvidence={dashboard.discoveredEvidence}
+        solvedPuzzles={dashboard.puzzles ? dashboard.puzzles.filter(p => p.solved || p.isSolved) : []}
       />
 
       {/* Live Detective Police Wire Chatter Dock */}
