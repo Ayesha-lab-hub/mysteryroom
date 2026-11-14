@@ -137,9 +137,17 @@ export const Navbar = () => {
             onClick={logout}
             className="btn btn-secondary btn-sm"
             title="Sign Out"
-            style={{ padding: '0.45rem' }}
+            style={{
+              padding: '0.45rem 0.85rem',
+              borderColor: 'rgba(251, 113, 133, 0.4)',
+              color: 'var(--coral)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem'
+            }}
           >
             <LogOut size={16} color="var(--coral)" />
+            <span>Sign Out</span>
           </button>
         </div>
       </div>
