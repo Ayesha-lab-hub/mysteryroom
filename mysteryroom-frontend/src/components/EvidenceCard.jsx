@@ -149,29 +149,47 @@ export const EvidenceCard = ({
           </div>
 
           {/* Title */}
-          <h4 style={{ fontSize: '1.15rem', color: '#FFFFFF', marginBottom: '0.5rem' }}>
+          <h4 style={{ fontSize: '1.1rem', color: '#FFFFFF', marginBottom: '0.45rem' }}>
             {evidence.title}
           </h4>
 
-          {/* Location tag */}
-          {evidence.locationName && (
-            <div style={{
-              fontSize: '0.75rem',
-              color: 'var(--text-muted)',
-              marginBottom: '0.75rem',
-              fontFamily: 'var(--font-tech)'
-            }}>
-              Found at: <span style={{ color: 'var(--text-light)' }}>{evidence.locationName}</span>
-            </div>
-          )}
+          {/* Quick-Scan Forensic Tags */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.65rem' }}>
+            {evidence.locationName && (
+              <span style={{
+                fontSize: '0.7rem',
+                fontFamily: 'var(--font-tech)',
+                padding: '0.15rem 0.5rem',
+                borderRadius: '6px',
+                background: 'rgba(34, 211, 238, 0.1)',
+                color: 'var(--cyan)',
+                border: '1px solid rgba(34, 211, 238, 0.25)'
+              }}>
+                📍 {evidence.locationName}
+              </span>
+            )}
+            {evidence.isKey && (
+              <span style={{
+                fontSize: '0.7rem',
+                fontFamily: 'var(--font-tech)',
+                padding: '0.15rem 0.5rem',
+                borderRadius: '6px',
+                background: 'rgba(251, 191, 36, 0.14)',
+                color: 'var(--amber)',
+                border: '1px solid rgba(251, 191, 36, 0.35)'
+              }}>
+                ⭐ KEY EVIDENCE
+              </span>
+            )}
+          </div>
 
-          {/* Content snippet */}
+          {/* Content snippet (concise 2-line preview) */}
           <p style={{
-            color: 'var(--text-light)',
-            fontSize: '0.85rem',
-            lineHeight: 1.5,
+            color: 'var(--text-muted)',
+            fontSize: '0.82rem',
+            lineHeight: 1.45,
             display: '-webkit-box',
-            WebkitLineClamp: 3,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden'
           }}>

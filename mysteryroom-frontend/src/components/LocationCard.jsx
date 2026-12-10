@@ -71,7 +71,7 @@ export const LocationCard = ({ location, onInvestigate, onOpenExplorer }) => {
               gap: '0.35rem'
             }}>
               <Eye size={12} />
-              Click to Explore 360° Scene
+              Click to Open 3D Scene View
             </span>
           </div>
 
@@ -124,8 +124,17 @@ export const LocationCard = ({ location, onInvestigate, onOpenExplorer }) => {
           )}
         </div>
 
-        {/* Description */}
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.885rem', lineHeight: 1.6, marginBottom: '1.25rem' }}>
+        {/* Description (2-line compact visual preview) */}
+        <p style={{
+          color: 'var(--text-muted)',
+          fontSize: '0.84rem',
+          lineHeight: 1.45,
+          marginBottom: '1rem',
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden'
+        }}>
           {location.description}
         </p>
       </div>
@@ -148,7 +157,7 @@ export const LocationCard = ({ location, onInvestigate, onOpenExplorer }) => {
           }}
         >
           <Compass size={18} />
-          Enter &amp; Search Room (Interactive)
+          Open 3D Scene Inspection View
         </button>
 
         <button

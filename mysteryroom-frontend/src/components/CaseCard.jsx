@@ -37,7 +37,7 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
     <motion.div
       whileHover={{ y: -6 }}
       transition={{ duration: 0.2 }}
-      className="glass-card"
+      className="glass-card game-3d-tilt"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -56,9 +56,14 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
 
       {/* Themed Case Card Top Artwork Banner */}
       <div style={{
-        height: '110px',
+        height: '115px',
         width: '100%',
-        background: 'linear-gradient(135deg, #181238 0%, #291845 50%, #0d1b33 100%)',
+        background:
+          mysteryCase.difficulty === 'HARD'
+            ? 'linear-gradient(135deg, #240914 0%, #3b0d1e 50%, #1a1008 100%)'
+            : mysteryCase.difficulty === 'MEDIUM'
+            ? 'linear-gradient(135deg, #1a0c26 0%, #2e1026 50%, #0d1626 100%)'
+            : 'linear-gradient(135deg, #061c24 0%, #0d2b36 50%, #111827 100%)',
         position: 'relative',
         overflow: 'hidden',
         borderBottom: '1px solid var(--glass-border)'
@@ -117,8 +122,20 @@ export const CaseCard = ({ mysteryCase, onStartOrResume, onViewResult }) => {
       </div>
 
       <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-        {/* Status chip */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
+        {/* Status & Length Pace Chip */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <span style={{
+            fontSize: '0.72rem',
+            fontFamily: 'var(--font-tech)',
+            color: mysteryCase.difficulty === 'HARD' ? 'var(--coral)' : mysteryCase.difficulty === 'MEDIUM' ? 'var(--amber)' : 'var(--emerald)',
+            fontWeight: 700
+          }}>
+            {mysteryCase.difficulty === 'HARD'
+              ? '🔥 LARGE • 5 SCENES • 3 LOCKS'
+              : mysteryCase.difficulty === 'MEDIUM'
+              ? '🔍 MEDIUM • 3 SCENES • 2 LOCKS'
+              : '⚡ QUICK • 2 SCENES • 1 LOCK'}
+          </span>
           {getStatusChip(mysteryCase.playerStatus)}
         </div>
 

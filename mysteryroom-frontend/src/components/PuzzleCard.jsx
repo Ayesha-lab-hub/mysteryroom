@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Key, Lightbulb, CheckCircle2, Lock, Unlock, HelpCircle } from 'lucide-react';
+import { Key, Lightbulb, CheckCircle2, Lock, Unlock, Terminal, KeyRound, Gamepad2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { sfx } from '../utils/soundEffects';
+import { PuzzleMiniGameModal } from './PuzzleMiniGameModal';
 
 export const PuzzleCard = ({ puzzle, onSolve }) => {
   const [answer, setAnswer] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [shake, setShake] = useState(false);
+  const [miniGameOpen, setMiniGameOpen] = useState(false);
+
+  const isKeypad = puzzle.type === 'CODE';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -148,7 +152,7 @@ export const PuzzleCard = ({ puzzle, onSolve }) => {
         )}
       </div>
 
-      {/* Input or Solved State */}
+      {/* Interactive Hardware Mini-Game Launch or Solved State */}
       <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
         {puzzle.solved ? (
           <div style={{
@@ -164,27 +168,60 @@ export const PuzzleCard = ({ puzzle, onSolve }) => {
             <span>Unlocked: {puzzle.unlockedEvidenceTitle || 'Hidden Evidence Dossier'}</span>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.65rem' }}>
-            <input
-              type="text"
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              placeholder="Enter passcode / answer..."
-              disabled={submitting}
-              className="form-input"
-              style={{ padding: '0.65rem 0.9rem', fontSize: '0.875rem' }}
-            />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
             <button
-              type="submit"
-              disabled={submitting || !answer.trim()}
-              className="btn btn-primary btn-sm"
-              style={{ flexShrink: 0, padding: '0 1.25rem' }}
+              type="button"
+              onClick={() => {
+                sfx.playClick();
+                setMiniGameOpen(true);
+              }}
+              className="btn btn-primary"
+              style={{
+                width: '100%',
+                background: isKeypad
+                  ? 'linear-gradient(135deg, var(--cyan), var(--primary))'
+                  : 'linear-gradient(135deg, #10b981, #0284c7)',
+                boxShadow: isKeypad
+                  ? '0 4px 18px var(--cyan-glow)'
+                  : '0 4px 18px rgba(16, 185, 129, 0.35)',
+                gap: '0.55rem'
+              }}
             >
-              {submitting ? 'Testing...' : 'Decrypt'}
+              {isKeypad ? <KeyRound size={18} /> : <Terminal size={18} />}
+              <span>{isKeypad ? 'Open Digital Keypad Lock' : 'Launch Cyber Hacker Terminal'}</span>
+              <Gamepad2 size={16} />
             </button>
-          </form>
+
+            <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.5rem', opacity: 0.85 }}>
+              <input
+                type="text"
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                placeholder="Or quick-enter code..."
+                disabled={submitting}
+                className="form-input"
+                style={{ padding: '0.45rem 0.75rem', fontSize: '0.8rem' }}
+              />
+              <button
+                type="submit"
+                disabled={submitting || !answer.trim()}
+                className="btn btn-secondary btn-sm"
+                style={{ flexShrink: 0, padding: '0 0.9rem', fontSize: '0.78rem' }}
+              >
+                {submitting ? '...' : 'Unlock'}
+              </button>
+            </form>
+          </div>
         )}
       </div>
+
+      {/* Playable Hardware Mini-Game Modal */}
+      <PuzzleMiniGameModal
+        isOpen={miniGameOpen}
+        onClose={() => setMiniGameOpen(false)}
+        puzzle={puzzle}
+        onSolve={onSolve}
+      />
     </motion.div>
   );
 };

@@ -79,6 +79,21 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public void handleNoResourceFound(
+            org.springframework.web.servlet.resource.NoResourceFoundException ex,
+            jakarta.servlet.http.HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response) throws Exception {
+        String path = request.getRequestURI();
+        if (!path.startsWith("/api") && !path.startsWith("/h2-console")) {
+            request.getRequestDispatcher("/index.html").forward(request, response);
+            return;
+        }
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        response.setContentType("application/json");
+        response.getWriter().write("{\"status\":404,\"error\":\"Not Found\",\"message\":\"Resource not found\"}");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
         ErrorResponse error = new ErrorResponse(

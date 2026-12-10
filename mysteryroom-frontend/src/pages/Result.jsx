@@ -106,13 +106,77 @@ export const Result = () => {
           </div>
 
           <h1 style={{ fontSize: '2.25rem', color: '#FFFFFF', marginBottom: '0.5rem' }}>
-            {result.isCulpritCorrect ? 'CASE CRACKED!' : 'INVESTIGATION CONCLUDED'}
+            {result.isCulpritCorrect ? 'CASE CRACKED! CULPRIT ARRESTED!' : 'INVESTIGATION CONCLUDED'}
           </h1>
 
-          <p style={{ color: 'var(--text-light)', maxWidth: '620px', margin: '0 auto 2rem auto', fontSize: '0.95rem' }}>
+          {/* Visual Animated Arrest Scene when Culprit is Caught */}
+          {result.isCulpritCorrect && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              style={{
+                maxWidth: '480px',
+                margin: '1rem auto 1.25rem auto',
+                borderRadius: 'var(--radius-md)',
+                overflow: 'hidden',
+                border: '2px solid rgba(52, 211, 153, 0.5)',
+                backgroundColor: '#050918',
+                position: 'relative'
+              }}
+            >
+              <svg viewBox="0 0 480 170" style={{ width: '100%', display: 'block' }}>
+                <rect width="480" height="170" fill="#070d1f" />
+                {/* Flashing Red & Blue Police Lights */}
+                <motion.rect
+                  x="0" y="0" width="240" height="170" fill="#ef4444"
+                  animate={{ opacity: [0.04, 0.18, 0.04] }}
+                  transition={{ repeat: Infinity, duration: 0.7 }}
+                />
+                <motion.rect
+                  x="240" y="0" width="240" height="170" fill="#3b82f6"
+                  animate={{ opacity: [0.18, 0.04, 0.18] }}
+                  transition={{ repeat: Infinity, duration: 0.7 }}
+                />
+
+                {/* Suspect Silhouette Inside Cell */}
+                <circle cx="240" cy="68" r="24" fill="#1e293b" stroke="#94a3b8" strokeWidth="2" />
+                <path d="M 205 104 Q 240 86 275 104 L 285 165 L 195 165 Z" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
+                {/* Sad / Caught Eyes */}
+                <line x1="228" y1="64" x2="235" y2="69" stroke="#f43f5e" strokeWidth="2.5" />
+                <line x1="252" y1="64" x2="245" y2="69" stroke="#f43f5e" strokeWidth="2.5" />
+
+                {/* Slamming Prison Bars */}
+                <motion.g
+                  initial={{ y: -170 }}
+                  animate={{ y: 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.25 }}
+                >
+                  {[120, 168, 216, 264, 312, 360].map((xPos) => (
+                    <rect key={xPos} x={xPos} y="0" width="8" height="170" fill="#94a3b8" />
+                  ))}
+                  <rect x="90" y="18" width="300" height="10" fill="#64748b" />
+                  <rect x="90" y="146" width="300" height="10" fill="#64748b" />
+                </motion.g>
+
+                {/* BUSTED Stamp */}
+                <motion.g
+                  initial={{ scale: 2.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.6, type: 'spring', stiffness: 320 }}
+                >
+                  <rect x="165" y="112" width="150" height="34" rx="5" fill="rgba(239, 68, 68, 0.9)" stroke="#ffffff" strokeWidth="2" />
+                  <text x="240" y="135" textAnchor="middle" fill="#ffffff" fontFamily="Orbitron, sans-serif" fontSize="16" fontWeight="900">
+                    BUSTED!
+                  </text>
+                </motion.g>
+              </svg>
+            </motion.div>
+          )}
+
+          <p style={{ color: 'var(--text-light)', maxWidth: '620px', margin: '0 auto 1.5rem auto', fontSize: '0.95rem' }}>
             {result.isCulpritCorrect
-              ? 'Outstanding detective work! Your accusation against the true culprit was substantiated by forensic evidence.'
-              : 'The investigation has concluded. Review the official forensic post-mortem below to inspect the true culprit and missing clues.'}
+              ? 'Outstanding detective work! Your accusation matched the true culprit and key forensic evidence.'
+              : 'Review the forensic post-mortem below to inspect the true culprit and missing clues.'}
           </p>
 
           {/* Circular Score Gauge */}

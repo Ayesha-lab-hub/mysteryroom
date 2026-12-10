@@ -16,21 +16,48 @@ export const EvidenceDiscoveryModal = ({ isOpen, onClose, evidenceList = [], loc
       maxWidth="680px"
     >
       <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
-        {/* Animated Magnifier Icon */}
-        <div style={{
-          width: '70px',
-          height: '70px',
-          borderRadius: '50%',
-          backgroundColor: 'rgba(52, 211, 153, 0.15)',
-          border: '2px solid var(--emerald)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'var(--emerald)',
-          margin: '0 auto 1.25rem auto',
-          boxShadow: '0 0 25px var(--emerald-glow)'
-        }}>
-          <FileSearch size={36} />
+        {/* Animated Magnifier Icon + Floating XP Burst */}
+        <div style={{ position: 'relative', width: '90px', margin: '0 auto 1rem auto' }}>
+          <motion.div
+            animate={{ scale: [1, 1.08, 1] }}
+            transition={{ repeat: Infinity, duration: 1.5 }}
+            style={{
+              width: '70px',
+              height: '70px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(52, 211, 153, 0.15)',
+              border: '2px solid var(--emerald)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--emerald)',
+              margin: '0 auto',
+              boxShadow: '0 0 25px var(--emerald-glow)'
+            }}
+          >
+            <FileSearch size={36} />
+          </motion.div>
+
+          <motion.span
+            initial={{ y: 10, opacity: 0, scale: 0.7 }}
+            animate={{ y: -8, opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              position: 'absolute',
+              top: '-6px',
+              right: '-18px',
+              background: 'linear-gradient(135deg, #FBBF24, #F59E0B)',
+              color: '#090D16',
+              fontFamily: 'var(--font-heading)',
+              fontWeight: 900,
+              fontSize: '0.72rem',
+              padding: '0.2rem 0.5rem',
+              borderRadius: '999px',
+              boxShadow: '0 4px 12px rgba(251, 191, 36, 0.5)'
+            }}
+          >
+            +{evidenceList.length * 50} XP
+          </motion.span>
         </div>
 
         <h3 style={{ fontSize: '1.45rem', color: '#FFFFFF', marginBottom: '0.35rem' }}>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { Live3DGameStage } from '../components/Live3DGameStage';
 import {
   Search,
   ShieldCheck,
@@ -135,78 +136,29 @@ export const Landing = () => {
           </h1>
 
           <p style={{
-            fontSize: '1.05rem',
+            fontSize: '0.98rem',
             color: 'var(--text-light)',
             maxWidth: '520px',
-            lineHeight: 1.7
+            lineHeight: 1.55
           }}>
-            Step into the digital shoes of a lead investigator. Survey crime scenes, analyze digital access logs, interrogate contradictory alibis, decrypt cryptic ciphers, and bring the culprit to justice.
+            Sweep 3D crime scenes with flashlights, scrub live CCTV cameras, snoop hacked phones, and crack hardware locks.
           </p>
 
-          {/* Feature Highlights Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '1rem',
-            marginTop: '0.5rem'
-          }}>
-            <div className="glass-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(34, 211, 238, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--cyan)'
-              }}>
-                <Search size={18} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Interactive Scenes</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Scan locations for clues</div>
-              </div>
-            </div>
-
-            <div className="glass-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(255, 92, 168, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--secondary)'
-              }}>
-                <KeyRound size={18} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>Cryptic Ciphers</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Crack codes & passwords</div>
-              </div>
-            </div>
-
-            <div className="glass-card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(52, 211, 153, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--emerald)'
-              }}>
-                <FileCheck2 size={18} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#FFFFFF' }}>100-Point Scoring</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Real-time forensic grade</div>
-              </div>
-            </div>
-          </div>
+          {/* Live 3D Picturized Game Stage Playing on Home Page */}
+          <Live3DGameStage
+            variant="trailer"
+            caseNumber="CASE #001"
+            onQuickPlay={async () => {
+              if (loading) return;
+              setLoading(true);
+              try {
+                await login('detective', 'password123');
+                navigate('/cases');
+              } finally {
+                setLoading(false);
+              }
+            }}
+          />
         </motion.div>
 
         {/* Right Side: Auth Glass Card */}
@@ -277,16 +229,44 @@ export const Landing = () => {
             </button>
           </div>
 
-          <div style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
+          <div style={{ marginBottom: '1.25rem', textAlign: 'center' }}>
             <h2 style={{ fontSize: '1.5rem', color: '#FFFFFF', marginBottom: '0.35rem' }}>
               {isLogin ? 'Detective Clearance' : 'New Investigator'}
             </h2>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {isLogin
-                ? 'Enter your credentials to access active case files'
+                ? '1-Tap Instant Play or sign in below'
                 : 'Register your identification with the Detective Bureau'}
             </p>
           </div>
+
+          {/* 1-Tap Instant Guest Play Button (Play Store style!) */}
+          {isLogin && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true);
+                try {
+                  await login('detective', 'password123');
+                  navigate('/cases');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              className="btn btn-primary btn-lg"
+              style={{
+                width: '100%',
+                marginBottom: '1.25rem',
+                background: 'linear-gradient(135deg, #10b981, #0ea5e9)',
+                boxShadow: '0 6px 24px rgba(16, 185, 129, 0.4)',
+                fontSize: '0.95rem',
+                gap: '0.5rem'
+              }}
+            >
+              ▶ 1-Tap Instant Play (Demo Detective)
+            </button>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit}>

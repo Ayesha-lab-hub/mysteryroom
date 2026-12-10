@@ -55,23 +55,34 @@ public class DataSeeder implements CommandLineRunner {
             userRepository.save(sherlock);
         }
 
-        if (caseRepository.count() > 0) {
-            return;
+        if (caseRepository.findByCaseNumber("CASE #001").isEmpty()) {
+            seedCase001();
         }
 
+        if (caseRepository.findByCaseNumber("CASE #002").isEmpty()) {
+            seedCase002();
+        }
+
+        if (caseRepository.findByCaseNumber("CASE #003").isEmpty()) {
+            seedCase003();
+        }
+    }
+
+    /**
+     * EASY: Small, fast & beginner-friendly (2 Locations, 1 Keypad Mini-Game, 4 Clues)
+     */
+    private void seedCase001() {
         // 1. Create Case #001
         MysteryCase mysteryCase = new MysteryCase();
         mysteryCase.setCaseNumber("CASE #001");
         mysteryCase.setTitle("The Missing Prototype");
         mysteryCase.setDescription(
-            "On Friday night, final-year software engineering student Ayesha Malik's groundbreaking prototype " +
-            "'SmartAttend'—stored on a secure encrypted USB drive—mysteriously vanished from Computer Lab 3. " +
-            "With university demo day just around the corner, campus security is stumped. " +
-            "Investigate the crime scenes, interrogate the suspects, crack digital passwords, and unmask the real thief!"
+            "Quick Case (Easy): Ayesha's encrypted 'SmartAttend' USB vanished from Computer Lab 3. " +
+            "Check 2 scenes, crack 1 desk keypad, and expose the thief!"
         );
         mysteryCase.setDifficulty(Difficulty.EASY);
         mysteryCase.setCorrectMotive("Money / selling to a rival");
-        mysteryCase.setCulpritSuspectId(0L); // Temporary placeholder
+        mysteryCase.setCulpritSuspectId(0L);
         mysteryCase = caseRepository.save(mysteryCase);
 
         // 2. Suspects (3)
@@ -98,7 +109,7 @@ public class DataSeeder implements CommandLineRunner {
             "Sana Tariq",
             "Final-Year Classmate & Academic Rival",
             "Competitor for the university Valedictorian award and tech incubator grant",
-            "Ayesha and I had a heated argument about attribution in our machine learning module last month, but I don't steal! I was studying at the campus café until late.",
+            "Ayesha and I argued last month, but I don't steal! I left the campus café by 21:45 PM.",
             "Claims she was seated in the campus café studying until approximately 21:45 PM."
         );
 
@@ -106,156 +117,364 @@ public class DataSeeder implements CommandLineRunner {
         kamran = suspectRepository.save(kamran);
         sana = suspectRepository.save(sana);
 
-        // Update culprit ID
         mysteryCase.setCulpritSuspectId(hamza.getId());
         caseRepository.save(mysteryCase);
 
-        // 3. Locations (4)
+        // 3. Locations (2 compact scenes for EASY pace)
         Location lab = new Location(
             mysteryCase,
             "Computer Lab 3",
-            "The state-of-the-art software engineering laboratory where SmartAttend was developed. Workstations, whiteboards, and locked server racks line the room."
-        );
-        Location office = new Location(
-            mysteryCase,
-            "Faculty Office",
-            "Dr. Kamran Shah's departmental office. Filled with reference textbooks, academic project binders, and faculty event invitations."
+            "Software engineering lab with SmartAttend workstation, RFID door scanner, and Hamza's locked desk."
         );
         Location cafe = new Location(
             mysteryCase,
             "Campus Café",
-            "A bustling student café located right across the engineering quad, frequented by students, faculty, and corporate recruiters."
-        );
-        Location parking = new Location(
-            mysteryCase,
-            "Parking Area",
-            "The faculty and staff parking lot situated directly behind the computer science block, monitored by security gate cameras."
+            "Student café across the quad where a secret late-night buyer handoff occurred."
         );
 
         lab = locationRepository.save(lab);
-        office = locationRepository.save(office);
         cafe = locationRepository.save(cafe);
-        parking = locationRepository.save(parking);
 
-        // 4. Puzzles (2)
-        // Puzzle 1: Drawer PIN (CODE) -> 2409 (from Demo Day whiteboard clue)
+        // 4. Puzzles (1 super-easy Keypad PIN -> 2409)
         Puzzle puzzle1 = new Puzzle(
             mysteryCase,
             "Lab Desk Drawer PIN",
             PuzzleType.CODE,
-            "Hamza's desk in Lab 3 has a digital keycode lock requiring a 4-digit PIN. A handwritten note on the desk says: 'PIN is set to SmartAttend Demo Day (DD/MM)'.",
-            "Inspect the whiteboard photo found in Computer Lab 3 to find the exact Demo Day date.",
+            "Hamza's drawer has a 4-digit keypad lock. Clue: SmartAttend Demo Day date (DD/MM) on the Lab 3 whiteboard!",
+            "Check the Computer Lab 3 Whiteboard clue: Demo Day is 24/09 -> enter 2409.",
             "2409"
         );
         puzzle1 = puzzleRepository.save(puzzle1);
 
-        // Puzzle 2: Mailbox Password (PASSWORD) -> falcon2024
-        Puzzle puzzle2 = new Puzzle(
-            mysteryCase,
-            "Workstation Mailbox Password",
-            PuzzleType.PASSWORD,
-            "The lab workstation terminal requires a password to decrypt incoming external messages. Security hint: '[favorite pet name] + [current year]'.",
-            "Examine the whiteboard notes in Computer Lab 3 to find Hamza's pet name, combined with the current year (2024).",
-            "falcon2024"
-        );
-        puzzle2 = puzzleRepository.save(puzzle2);
-
-        // 5. Evidence (8 items)
-        // 1. Lab 3 door access log (Lab) -> Key
+        // 5. Evidence (4 focused clues)
         Evidence ev1 = new Evidence(
             mysteryCase,
             lab,
             "Lab 3 Electronic Access Log",
             EvidenceType.ACCESS_LOG,
-            "Electronic RFID access log for Lab 3 door: Card #4092 registered to Lab Assistant Hamza Raza was swiped for entry at 21:47 PM on Friday. This directly shatters his alibi of having gone home at 6:00 PM.",
+            "RFID log: Hamza Raza swiped Card #4092 at 21:47 PM — shattering his 6 PM home alibi!",
             true,
             null
         );
 
-        // 2. Parking CCTV report (Parking Area) -> Key
         Evidence ev2 = new Evidence(
-            mysteryCase,
-            parking,
-            "Parking Area CCTV Footage Report",
-            EvidenceType.CCTV,
-            "Security camera timestamp 21:58 PM: Hamza Raza's silver sedan is recorded rapidly exiting the campus north gate. A large black hard-shell tech backpack is visible on the front passenger seat.",
-            true,
-            null
-        );
-
-        // 3. Whiteboard photo (Lab) -> Clue for puzzles
-        Evidence ev3 = new Evidence(
             mysteryCase,
             lab,
             "Computer Lab 3 Whiteboard",
             EvidenceType.PHOTO,
-            "Whiteboard markings in Computer Lab 3: 'SmartAttend Official Demo Day: 24/09'. In the bottom right corner, a cheerful doodle of a bird is labeled: 'Hamza's pet: falcon!'.",
+            "Whiteboard note: 'SmartAttend Official Demo Day: 24/09' (Drawer PIN clue: 2409).",
             false,
             null
         );
 
-        // 4. Hidden note (locked by Puzzle 1) -> Key
-        Evidence ev4 = new Evidence(
-            mysteryCase,
-            lab,
-            "Encrypted Meeting Note",
-            EvidenceType.NOTE,
-            "A confidential scribbled note recovered from the unlocked drawer: 'Meet R. from TechNova Solutions at the Campus Café patio, Friday 22:00 PM. Bring the encrypted SmartAttend drive.'",
-            true,
-            puzzle1
-        );
-
-        // 5. Threatening message (Faculty Office) -> Red herring
-        Evidence ev5 = new Evidence(
-            mysteryCase,
-            office,
-            "Printed Chat History",
-            EvidenceType.MESSAGE,
-            "An emotional chat log between Sana Tariq and Ayesha Malik: 'You will regret taking credit for our collaborative neural net module!'. However, department notes show the grading arbitration was fully concluded two weeks ago.",
-            false,
-            null
-        );
-
-        // 6. Café receipt (Campus Café) -> Key
-        Evidence ev6 = new Evidence(
+        Evidence ev3 = new Evidence(
             mysteryCase,
             cafe,
             "Campus Café Register Receipt",
             EvidenceType.RECEIPT,
-            "Itemized receipt dated Friday 22:10 PM for two premium caramel coffees. Paid via Visa debit ending in 8842, issued to Hamza Raza. Proves Hamza was meeting an associate at the café at 10 PM.",
+            "Friday 22:10 PM receipt for 2 caramel coffees paid with Visa #8842 (Hamza Raza).",
             true,
             null
         );
 
-        // 7. Faculty dinner invitation and receipt (Faculty Office) -> Confirms Dr. Shah
-        Evidence ev7 = new Evidence(
-            mysteryCase,
-            office,
-            "Faculty Banquet Program & Receipt",
-            EvidenceType.DOCUMENT,
-            "Official University Dean's Annual Dinner booklet and signed catering roll showing Dr. Kamran Shah was seated at the head table continuously from 18:30 PM until 22:30 PM.",
-            false,
-            null
-        );
-
-        // 8. Encrypted email from TechNova (locked by Puzzle 2) -> Key
-        Evidence ev8 = new Evidence(
+        Evidence ev4 = new Evidence(
             mysteryCase,
             lab,
             "Confidential TechNova Acquisition Email",
             EvidenceType.DOCUMENT,
-            "Decrypted inbox message from recruiting@technova-corp.com: 'Hamza, we reviewed your sample code. Upon physical handover of Ayesha's SmartAttend drive this Friday night, the remaining $15,000 corporate bounty will be wired to your offshore account.'",
+            "Decrypted from locked drawer: TechNova offered Hamza a $15,000 bounty to sell Ayesha's USB prototype!",
             true,
-            puzzle2
+            puzzle1
         );
 
         evidenceRepository.save(ev1);
         evidenceRepository.save(ev2);
         evidenceRepository.save(ev3);
         evidenceRepository.save(ev4);
-        evidenceRepository.save(ev5);
-        evidenceRepository.save(ev6);
-        evidenceRepository.save(ev7);
-        evidenceRepository.save(ev8);
+    }
+
+    /**
+     * MEDIUM: Balanced mid-size investigation (3 Locations, 2 Mini-Games, 6 Clues)
+     */
+    private void seedCase002() {
+        MysteryCase c2 = new MysteryCase();
+        c2.setCaseNumber("CASE #002");
+        c2.setTitle("The Server Vault Blackout");
+        c2.setDescription(
+            "Medium Case: At 02:00 AM, the central server vault suffered power sabotage and a ransomware attack. " +
+            "Explore 3 locations, crack 2 locks, and expose the insider's cover-up!"
+        );
+        c2.setDifficulty(Difficulty.MEDIUM);
+        c2.setCorrectMotive("Cover-up");
+        c2.setCulpritSuspectId(0L);
+        c2 = caseRepository.save(c2);
+
+        Suspect zayn = new Suspect(
+            c2,
+            "Zayn Farooq",
+            "Senior Network Infrastructure Admin",
+            "Supervised datacenter cooling, network routers, and backup power units",
+            "I checked all the fiber trunks in the basement before 11 PM, then drove straight home to stream movies on Netflix all night.",
+            "Claims he was at his off-campus apartment streaming movies from 11:30 PM until Sunday morning."
+        );
+
+        Suspect nadia = new Suspect(
+            c2,
+            "Prof. Nadia Vance",
+            "Cybersecurity Department Head",
+            "Designed the server vault firewall; opposed administrative budget cuts",
+            "I was in my 4th-floor lab running penetration tests on an isolated loopback sandbox (127.0.0.1).",
+            "Claims she was working late in her research lab between midnight and 03:00 AM."
+        );
+
+        Suspect bilal = new Suspect(
+            c2,
+            "Bilal Ahmed",
+            "Campus Electrical & Security Specialist",
+            "Holds physical master bypass keys to the electrical transformer room",
+            "The voltage surge tripped alarms. I rushed down to the backup diesel generator room to reset relays.",
+            "Claims he was in the diesel generator room from 01:50 AM to 02:45 AM resetting power feeds."
+        );
+
+        zayn = suspectRepository.save(zayn);
+        nadia = suspectRepository.save(nadia);
+        bilal = suspectRepository.save(bilal);
+
+        c2.setCulpritSuspectId(zayn.getId());
+        caseRepository.save(c2);
+
+        // 3 Locations for MEDIUM pace
+        Location vault = new Location(
+            c2,
+            "Main Server Vault",
+            "Mainframe chamber running Terminal 2 under flashing red emergency strobe lights."
+        );
+        Location breaker = new Location(
+            c2,
+            "High-Voltage Breaker Room",
+            "Electrical substation housing Breaker #4 and auxiliary power panels."
+        );
+        Location basementHub = new Location(
+            c2,
+            "Basement Network Hub",
+            "Subterranean fiber corridor with Zayn's maintenance workbench and equipment locker."
+        );
+
+        vault = locationRepository.save(vault);
+        breaker = locationRepository.save(breaker);
+        basementHub = locationRepository.save(basementHub);
+
+        // 2 Puzzles
+        Puzzle p1 = new Puzzle(
+            c2,
+            "Vault Terminal Port Code",
+            PuzzleType.CODE,
+            "Mainframe recovery console requires a 4-digit system port code.",
+            "Sticky note on Basement workbench says: Default Vault Terminal Port 8044.",
+            "8044"
+        );
+        p1 = puzzleRepository.save(p1);
+
+        Puzzle p2 = new Puzzle(
+            c2,
+            "Admin Locker Master Cipher",
+            PuzzleType.PASSWORD,
+            "Zayn's locker passkey format: 'breaker' + [tripped breaker #] + 'blackout'.",
+            "Breaker #4 was tripped -> combine 'breaker', '4', and 'blackout' -> breaker4blackout.",
+            "breaker4blackout"
+        );
+        p2 = puzzleRepository.save(p2);
+
+        // 6 Evidence items
+        Evidence ev2_1 = new Evidence(
+            c2,
+            vault,
+            "Ransomware Payload Script",
+            EvidenceType.DOCUMENT,
+            "Memory dump: Malware launched locally at Terminal 2 at 01:58 AM via physical USB keystroke injector.",
+            true,
+            null
+        );
+
+        Evidence ev2_2 = new Evidence(
+            c2,
+            breaker,
+            "Breaker Substation Bypass Log",
+            EvidenceType.ACCESS_LOG,
+            "Substation log: Breaker #4 switched off at 01:52 AM with Zayn Farooq's admin override card!",
+            true,
+            null
+        );
+
+        Evidence ev2_3 = new Evidence(
+            c2,
+            basementHub,
+            "Hardware Workbench Clue Note",
+            EvidenceType.PHOTO,
+            "Empty USB injector box with sticky note: 'Default Vault Terminal Port: 8044'.",
+            false,
+            null
+        );
+
+        Evidence ev2_4 = new Evidence(
+            c2,
+            vault,
+            "Audit Log Deletion Script",
+            EvidenceType.NOTE,
+            "Decrypted from Terminal 2: Script 'purge_audit_records.sh' set to erase academic grade history.",
+            true,
+            p1
+        );
+
+        Evidence ev2_5 = new Evidence(
+            c2,
+            basementHub,
+            "Home ISP Bandwidth Audit",
+            EvidenceType.RECEIPT,
+            "ISP subpoena for Zayn's apartment: 0 bytes traffic between 23:00 and 04:30 AM (Netflix alibi disproven!).",
+            true,
+            null
+        );
+
+        Evidence ev2_6 = new Evidence(
+            c2,
+            basementHub,
+            "Grade-Tampering Wire Ledger",
+            EvidenceType.DOCUMENT,
+            "Decrypted from Zayn's locker: $20,000 in bribes to alter grades. Blackout was staged to cover up the trail!",
+            true,
+            p2
+        );
+
+        evidenceRepository.save(ev2_1);
+        evidenceRepository.save(ev2_2);
+        evidenceRepository.save(ev2_3);
+        evidenceRepository.save(ev2_4);
+        evidenceRepository.save(ev2_5);
+        evidenceRepository.save(ev2_6);
+    }
+
+    /**
+     * HARD: Multi-stage Master Detective Challenge (5 Locations, 4 Suspects, 3 Ciphers, 10 Clues)
+     */
+    private void seedCase003() {
+        MysteryCase c3 = new MysteryCase();
+        c3.setCaseNumber("CASE #003");
+        c3.setTitle("Phantom Protocol: Dean's Vault Heist");
+        c3.setDescription(
+            "Hard Case: At midnight, the Dean's titanium safe was breached, security feeds were looped, " +
+            "and encrypted accreditation keys were stolen via a rooftop drone. Search 5 locations, interrogate 4 suspects, and crack 3 chained locks!"
+        );
+        c3.setDifficulty(Difficulty.HARD);
+        c3.setCorrectMotive("Revenge");
+        c3.setCulpritSuspectId(0L);
+        c3 = caseRepository.save(c3);
+
+        Suspect tariq = new Suspect(
+            c3,
+            "Tariq Mehmood",
+            "Chief Campus Security Officer",
+            "Controlled master security matrices; recently passed over for Security Director promotion",
+            "I was conducting routine perimeter patrols around the south gate all night. Someone must have cloned Zoya's executive badge.",
+            "Claims he patrolled the south perimeter outside the building between 23:30 and 02:30 AM."
+        );
+
+        Suspect elena = new Suspect(
+            c3,
+            "Elena Rostova",
+            "Visiting Cryptography Fellow",
+            "Audited the Dean's safe firmware last semester",
+            "I was lecturing at the late-night AI symposium in the Main Auditorium until 01:30 AM.",
+            "Confirmed keynote speaker at Main Auditorium with 80 attendees until 01:30 AM."
+        );
+
+        Suspect imran = new Suspect(
+            c3,
+            "Imran Qureshi",
+            "Vice Dean of Finance",
+            "Disagreed with the Dean on campus security funding",
+            "I left campus at 20:00 PM and signed into my gated residential community before 20:45 PM.",
+            "Residential gate biometric scan confirms entry at 20:42 PM with zero exits."
+        );
+
+        Suspect zoya = new Suspect(
+            c3,
+            "Zoya Khan",
+            "Dean's Executive Assistant",
+            "Carries daily office clearance badge; her badge ID appeared on the door scanner",
+            "My badge was stolen from my locker earlier that evening! I never entered the Dean's office at midnight!",
+            "Reported her badge missing at 21:15 PM and stayed in the student hostel dorms."
+        );
+
+        tariq = suspectRepository.save(tariq);
+        elena = suspectRepository.save(elena);
+        imran = suspectRepository.save(imran);
+        zoya = suspectRepository.save(zoya);
+
+        c3.setCulpritSuspectId(tariq.getId());
+        caseRepository.save(c3);
+
+        // 5 Locations for HARD pace
+        Location deanOffice = new Location(c3, "Executive Dean's Office", "Top-floor suite containing the breached titanium wall safe and personal shredder.");
+        Location secRoom = new Location(c3, "Biometric Security Room", "Central guard station controlling camera loops and RFID cloning diagnostics.");
+        Location garage = new Location(c3, "Underground Parking Garage", "Sub-level B2 bay showing tire marks and vehicle gate logs.");
+        Location chemWing = new Location(c3, "Chemistry Forensics Wing", "Restricted lab where acid-etched receipts and melted badge molds were dumped.");
+        Location helipad = new Location(c3, "Rooftop Helipad", "High-altitude launch pad where an encrypted drone relayed stolen data offsite.");
+
+        deanOffice = locationRepository.save(deanOffice);
+        secRoom = locationRepository.save(secRoom);
+        garage = locationRepository.save(garage);
+        chemWing = locationRepository.save(chemWing);
+        helipad = locationRepository.save(helipad);
+
+        // 3 Chained Puzzles
+        Puzzle p3_1 = puzzleRepository.save(new Puzzle(
+            c3,
+            "Security Matrix Override PIN",
+            PuzzleType.CODE,
+            "Biometric Security Room terminal requires a 4-digit code split across 2 scenes: [Security Room Prefix] + [Chemistry Receipt Suffix].",
+            "Combine Security Room alert prefix (73) with Chemistry Wing burned receipt suffix (91) -> 7391.",
+            "7391"
+        ));
+
+        Puzzle p3_2 = puzzleRepository.save(new Puzzle(
+            c3,
+            "Drone Relay Decryption Key",
+            PuzzleType.PASSWORD,
+            "Rooftop drone blackbox requires passkey format: 'phantom' + [Chemistry Suffix] + 'vault'.",
+            "Combine 'phantom', '91', and 'vault' -> phantom91vault.",
+            "phantom91vault"
+        ));
+
+        Puzzle p3_3 = puzzleRepository.save(new Puzzle(
+            c3,
+            "Dean's Wall Safe Master Code",
+            PuzzleType.CODE,
+            "Titanium wall safe requires the 4-digit executive vault serial from the Dean's blueprint memo.",
+            "Check the Vault Blueprint Memo inside the Executive Dean's Office -> 4058.",
+            "4058"
+        ));
+
+        // 10 Evidence items
+        evidenceRepository.save(new Evidence(c3, secRoom, "Cloned Master Badge Alert", EvidenceType.ACCESS_LOG,
+            "Cloning detector pinged Zoya's stolen badge from Guard Terminal #1 (Security Matrix Prefix: 73).", true, null));
+        evidenceRepository.save(new Evidence(c3, chemWing, "Burned Acid-Lab Receipt", EvidenceType.RECEIPT,
+            "Charred thermal receipt for RFID blank cloner kit. Serial suffix clearly reads: 91.", false, null));
+        evidenceRepository.save(new Evidence(c3, deanOffice, "Promotion Rejection Memo", EvidenceType.DOCUMENT,
+            "Furious handwritten note by Tariq Mehmood crumpled in bin: 'They promoted an outsider over me after 12 years—they will pay!'", true, null));
+        evidenceRepository.save(new Evidence(c3, secRoom, "Guard Console Override Log", EvidenceType.ACCESS_LOG,
+            "Unlocked Matrix Log: Camera loop script executed using Chief Security Officer Tariq's biometric thumbprint at 00:04 AM!", true, p3_1));
+        evidenceRepository.save(new Evidence(c3, garage, "Garage Gate Tire & Mud Cast", EvidenceType.PHOTO,
+            "Security SUV #04 (assigned exclusively to Tariq) exited underground bay at 00:22 AM—NOT patrolling the south gate.", true, null));
+        evidenceRepository.save(new Evidence(c3, helipad, "Drone Launch Blackbox", EvidenceType.NOTE,
+            "Autonomous drone took off from helipad at 00:18 AM. Signal header: PHANTOM_PROTOCOL_91.", false, null));
+        evidenceRepository.save(new Evidence(c3, helipad, "Decrypted Drone Payload", EvidenceType.DOCUMENT,
+            "Recovered drone telemetry: Uploaded Dean's accreditation keys to destroy the department's national ranking in revenge!", true, p3_2));
+        evidenceRepository.save(new Evidence(c3, deanOffice, "Vault Blueprint Memo", EvidenceType.NOTE,
+            "Underneath desk blotter: 'Emergency Titanium Wall Safe Reset PIN: 4058'.", false, null));
+        evidenceRepository.save(new Evidence(c3, chemWing, "Elena's Symposium Roll", EvidenceType.DOCUMENT,
+            "Signed AI Auditorium attendance ledger confirming Elena Rostova was lecturing live until 01:30 AM.", false, null));
+        evidenceRepository.save(new Evidence(c3, deanOffice, "Dean's Internal Audit File", EvidenceType.DOCUMENT,
+            "Locked inside safe: Report recommending Tariq Mehmood's dismissal for falsifying security drills—proving his Revenge motive!", true, p3_3));
     }
 }

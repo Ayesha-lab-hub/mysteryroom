@@ -30,7 +30,17 @@ export const InteractiveSceneExplorer = ({
   const [inspectedHotspot, setInspectedHotspot] = useState(null);
   const [inspecting, setInspecting] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [cursorPos, setCursorPos] = useState({ x: 50, y: 50 });
+  const [visionMode, setVisionMode] = useState('flashlight'); // 'flashlight' | 'uv' | 'normal'
+
+  const handlePointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    setCursorPos({ x, y });
+  };
 
   if (!isOpen || !location) return null;
 
@@ -61,7 +71,235 @@ export const InteractiveSceneExplorer = ({
     badge: 'HIGH-SECURITY LAB ENVIRONMENT'
   };
 
-  if (locName.includes('lab')) {
+  if (locName.includes('vault')) {
+    roomTheme = {
+      accent: 'var(--cyan)',
+      glow: 'rgba(34, 211, 238, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #050a1a 0%, #0c1833 50%, #031326 100%)',
+      badge: 'FORENSIC INVESTIGATION • MAIN SERVER VAULT'
+    };
+    hotspots = [
+      {
+        id: 'vault_terminal_2',
+        title: 'Vault Terminal 2 (Corrupted Console)',
+        category: 'KEY EVIDENCE',
+        x: '25%',
+        y: '52%',
+        icon: '💻',
+        evidenceTitle: 'Ransomware Payload Script',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'Corrupted mainframe console with flashing ransom warning.',
+        description: 'Forensic volatile memory extraction: Terminal 2 shows the ransomware payload was initiated locally at 01:58 AM via a physical rubber ducky USB keystroke injector!',
+        deduction: 'The attack was an inside physical job executed directly inside the vault, not an external network breach.'
+      },
+      {
+        id: 'recovery_terminal',
+        title: 'Recovery Console Terminal',
+        category: 'CIPHER LOCKED',
+        x: '75%',
+        y: '48%',
+        icon: isPuzzleSolved('Port') || isPuzzleSolved('Terminal') ? '🔓' : '🔐',
+        evidenceTitle: 'Audit Log Deletion Script',
+        isKey: true,
+        type: 'puzzle_item',
+        isLocked: !isPuzzleSolved('Port') && !isPuzzleSolved('Terminal'),
+        puzzleHint: 'Requires 4-digit system port code! (Check sticky note in Basement Hub)',
+        shortClue: 'Emergency shell console for database disaster recovery.',
+        description: isPuzzleSolved('Port') || isPuzzleSolved('Terminal')
+          ? 'Console DECRYPTED! Discovered script: purge_audit_records.sh targeting final exam grading audit logs before the ransomware trigger!'
+          : 'Terminal displays: "EMERGENCY RECOVERY PORT LOCKED. ENTER 4-DIGIT PORT CODE". Crack this cipher in Ciphers & Decryption!',
+        deduction: 'The attacker specifically planned to purge the grading audit logs. The ransomware was just a cover-up smoke screen!'
+      },
+      {
+        id: 'fiber_san',
+        title: 'Mainframe SAN Storage Blade',
+        category: 'DATACENTER HARDWARE',
+        x: '50%',
+        y: '32%',
+        icon: '🌐',
+        type: 'flavor',
+        shortClue: 'High-speed storage area network arrays humming loudly.',
+        description: 'Multi-terabyte encrypted storage pools. Drive activity LEDs show massive write-cycles occurring between 01:58 and 02:04 AM.',
+        deduction: 'Confirms the timestamp when the database files were encrypted.'
+      },
+      {
+        id: 'biometric_scanner',
+        title: 'Vault Biometric Keycard Gate',
+        category: 'FORENSIC ACCESS',
+        x: '88%',
+        y: '65%',
+        icon: '🚪',
+        type: 'flavor',
+        shortClue: 'Reinforced steel vault door with biometric lock.',
+        description: 'Biometric fingerprint scanner went dark at 01:52 AM when the main electrical substation was switched off, allowing manual door latch opening.',
+        deduction: 'Explains how the intruder entered the vault without tripping biometric alarms.'
+      }
+    ];
+  } else if (locName.includes('breaker')) {
+    roomTheme = {
+      accent: 'var(--amber)',
+      glow: 'rgba(251, 191, 36, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #1c1004 0%, #2b1807 50%, #150902 100%)',
+      badge: 'FORENSIC INVESTIGATION • ELECTRICAL SUBSTATION'
+    };
+    hotspots = [
+      {
+        id: 'main_breaker_4',
+        title: 'Main Breaker Switch #4',
+        category: 'KEY EVIDENCE',
+        x: '38%',
+        y: '45%',
+        icon: '⚡',
+        evidenceTitle: 'Breaker Substation Bypass Log',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'High-voltage industrial circuit breaker switch.',
+        description: 'Diagnostic log: Breaker #4 powering the server vault was mechanically tripped off at 01:52 AM using an administrative override keycard registered to Zayn Farooq!',
+        deduction: 'Zayn claimed he was home at 11 PM. This electronic keycard proves he was physically inside the electrical substation at 01:52 AM!'
+      },
+      {
+        id: 'generator_relay',
+        title: 'Bilal\'s Generator Control Panel',
+        category: 'ALIBI CORROBORATION',
+        x: '75%',
+        y: '55%',
+        icon: '⚙️',
+        type: 'flavor',
+        shortClue: 'Industrial diesel generator interface and switchboard.',
+        description: 'System log confirms Bilal Ahmed engaged the auxiliary diesel generator sequence at 01:55 AM to restore emergency campus lights.',
+        deduction: 'Corroborates Bilal\'s alibi. He was responding to the power failure, not causing it.'
+      },
+      {
+        id: 'voltage_transformer',
+        title: 'Substation Transformer Coil',
+        category: 'DETECTIVE CURIOSITY',
+        x: '18%',
+        y: '62%',
+        icon: '🔋',
+        type: 'flavor',
+        shortClue: 'Heavy copper-wound electrical transformer.',
+        description: 'Warning sign reads: "DANGER 10,000 VOLTS - AUTHORIZED PERSONNEL ONLY". Fresh scuff marks near the maintenance ladder.',
+        deduction: 'The intruder knew the exact electrical layout of the facility.'
+      }
+    ];
+  } else if (locName.includes('cyber')) {
+    roomTheme = {
+      accent: 'var(--purple)',
+      glow: 'rgba(168, 85, 247, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #140924 0%, #220f38 50%, #0d1a33 100%)',
+      badge: 'FORENSIC INVESTIGATION • CYBER DEFENSE LAB'
+    };
+    hotspots = [
+      {
+        id: 'pentest_rig',
+        title: 'Penetration Testing Station',
+        category: 'RED HERRING EVIDENCE',
+        x: '42%',
+        y: '50%',
+        icon: '🛡️',
+        evidenceTitle: 'Firewall Penetration Test Report',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Multi-screen offensive cybersecurity terminal.',
+        description: 'Prof. Nadia Vance\'s automated pen-testing logs from 01:30 AM: All exploits were targeted against an isolated local loopback (127.0.0.1) virtual machine.',
+        deduction: 'Prof. Vance was working late on cyber security exercises, but none of her scripts touched the production server vault!'
+      },
+      {
+        id: 'nadia_inbox',
+        title: 'Department Chair Desk Memo',
+        category: 'RED HERRING EVIDENCE',
+        x: '75%',
+        y: '60%',
+        icon: '📜',
+        evidenceTitle: 'Disciplinary Committee Memo',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Formal correspondence and faculty memoranda.',
+        description: 'An angry letter from Prof. Vance condemning university budget cuts to the ethical hacking lab. Aggressive rhetoric, but completely unrelated to the sabotage.',
+        deduction: 'Red herring! She had disagreements with university administration, but was not the perpetrator.'
+      },
+      {
+        id: 'network_packet_monitor',
+        title: 'Live Packet Sniffer Monitor',
+        category: 'NETWORK MONITOR',
+        x: '18%',
+        y: '35%',
+        icon: '📡',
+        type: 'flavor',
+        shortClue: 'Wireshark packet stream analyzing campus traffic.',
+        description: 'Real-time telemetry showing anomalous internal subnet traffic originating from the basement network corridor around 01:45 AM.',
+        deduction: 'Points toward the Basement Network Hub as the intruder\'s prep area.'
+      }
+    ];
+  } else if (locName.includes('basement') || locName.includes('hub')) {
+    roomTheme = {
+      accent: 'var(--emerald)',
+      glow: 'rgba(52, 211, 153, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #061712 0%, #0a261d 50%, #081a24 100%)',
+      badge: 'FORENSIC INVESTIGATION • BASEMENT NETWORK HUB'
+    };
+    hotspots = [
+      {
+        id: 'workbench_sticky',
+        title: 'Hardware Maintenance Workbench',
+        category: 'CIPHER CLUE',
+        x: '32%',
+        y: '55%',
+        icon: '📋',
+        evidenceTitle: 'Hardware Workbench Clue Note',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Zayn\'s hardware repair bench and toolkit.',
+        description: 'Beneath cable strippers lies an open packaging sleeve for a programmable USB Keystroke Injector, with a neon sticky note: "Default Vault Terminal Port: 8044"!',
+        deduction: 'Provides the crucial 4-digit code (8044) required to crack the Vault Recovery Console!'
+      },
+      {
+        id: 'zayn_locker',
+        title: 'Zayn\'s Encrypted Equipment Locker',
+        category: 'CIPHER LOCKED',
+        x: '78%',
+        y: '48%',
+        icon: isPuzzleSolved('Locker') || isPuzzleSolved('Cipher') ? '🔓' : '🔒',
+        evidenceTitle: 'Grade-Tampering Wire Ledger',
+        isKey: true,
+        type: 'puzzle_item',
+        isLocked: !isPuzzleSolved('Locker') && !isPuzzleSolved('Cipher'),
+        puzzleHint: 'Requires cipher: [breaker number: 4] + [target: blackout] -> breaker4blackout',
+        shortClue: 'Heavy steel locker secured with an alphanumeric digital dial.',
+        description: isPuzzleSolved('Locker') || isPuzzleSolved('Cipher')
+          ? 'Locker OPENED! Found an illicit ledger recording $20,000 in cryptocurrency payments from students to alter final exam grades! The blackout was staged to destroy audit logs before Monday!'
+          : 'Locker keypad reads: "ENTER MASTER CIPHER: [breaker #] + [target word]". Solve this cipher in Ciphers & Decryption!',
+        deduction: 'Irrefutable proof of motive: Cover-up! Zayn needed to erase the database audit logs before the morning inspection.'
+      },
+      {
+        id: 'isp_subpoena',
+        title: 'Telecom ISP Subpoena Document',
+        category: 'KEY EVIDENCE',
+        x: '55%',
+        y: '70%',
+        icon: '📄',
+        evidenceTitle: 'Home ISP Bandwidth Audit',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'Official telecom network activity records.',
+        description: 'Telecom ISP subpoena for Zayn\'s home IP: Exactly ZERO network packets or video streaming between 23:00 PM and 04:30 AM. Completely shatters his Netflix alibi!',
+        deduction: 'Zayn was never at home streaming movies. He was on campus executing the blackout and server sabotage!'
+      },
+      {
+        id: 'fiber_spools',
+        title: 'Fiber Optic Cable Spools',
+        category: 'HARDWARE SUPPLIES',
+        x: '14%',
+        y: '42%',
+        icon: '🧰',
+        type: 'flavor',
+        shortClue: 'Heavy spools of fiber optic cable and safety gloves.',
+        description: 'Orange single-mode fiber spools used for datacenter links. Zayn\'s work apron is draped over the spool.',
+        deduction: 'Standard maintenance equipment.'
+      }
+    ];
+  } else if (locName.includes('lab')) {
     roomTheme = {
       accent: 'var(--cyan)',
       glow: 'rgba(34, 211, 238, 0.4)',
@@ -288,6 +526,200 @@ export const InteractiveSceneExplorer = ({
         deduction: 'Explains why no security officer stopped Hamza when he drove away.'
       }
     ];
+  } else if (locName.includes('dean')) {
+    roomTheme = {
+      accent: 'var(--amber)',
+      glow: 'rgba(251, 191, 36, 0.45)',
+      bgGradient: 'linear-gradient(135deg, #1b0b18 0%, #2b1310 50%, #0f0918 100%)',
+      badge: 'HARD CASE • EXECUTIVE DEAN OFFICE'
+    };
+    hotspots = [
+      {
+        id: 'rejection_bin',
+        title: 'Shredder Waste Bin',
+        category: 'KEY EVIDENCE',
+        x: '24%',
+        y: '68%',
+        icon: '📄',
+        evidenceTitle: 'Promotion Rejection Memo',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'Crumpled letter near the mahogany desk.',
+        description: 'Furious handwritten note by Tariq Mehmood: "They promoted an outsider over me after 12 years—they will pay!"',
+        deduction: 'Establishes Tariq Mehmood\'s primary motive: Revenge!'
+      },
+      {
+        id: 'desk_blotter',
+        title: 'Leather Desk Blotter',
+        category: 'CIPHER CLUE',
+        x: '50%',
+        y: '60%',
+        icon: '🗒️',
+        evidenceTitle: 'Vault Blueprint Memo',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Hidden sticky note under the blotter.',
+        description: 'Note reads: "Emergency Titanium Wall Safe Reset PIN: 4058".',
+        deduction: 'Use 4058 on the Dean\'s Wall Safe keypad!'
+      },
+      {
+        id: 'dean_safe',
+        title: 'Titanium Wall Safe',
+        category: 'LOCKED VAULT',
+        x: '76%',
+        y: '42%',
+        icon: isPuzzleSolved('Safe') ? '🔓' : '🔐',
+        evidenceTitle: 'Dean\'s Internal Audit File',
+        isKey: true,
+        type: 'puzzle_item',
+        isLocked: !isPuzzleSolved('Safe'),
+        shortClue: 'Heavy wall safe needing 4-digit reset PIN.',
+        description: isPuzzleSolved('Safe')
+          ? 'Safe UNLOCKED! Report recommends Tariq\'s dismissal for falsifying security drills!'
+          : 'Requires 4-digit Wall Safe Code (check Desk Blotter for 4058).',
+        deduction: 'Proves Tariq acted out of Revenge against the Dean.'
+      }
+    ];
+  } else if (locName.includes('biometric') || locName.includes('security room')) {
+    roomTheme = {
+      accent: 'var(--coral)',
+      glow: 'rgba(251, 113, 133, 0.45)',
+      bgGradient: 'linear-gradient(135deg, #16050d 0%, #240c1a 50%, #090b16 100%)',
+      badge: 'HARD CASE • BIOMETRIC SECURITY ROOM'
+    };
+    hotspots = [
+      {
+        id: 'badge_alert',
+        title: 'RFID Cloning Detector',
+        category: 'KEY EVIDENCE',
+        x: '30%',
+        y: '48%',
+        icon: '💳',
+        evidenceTitle: 'Cloned Master Badge Alert',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'Flashing guard alert log.',
+        description: 'Cloning alert: Zoya\'s badge was cloned from Guard Terminal #1! Security Matrix Prefix: 73.',
+        deduction: 'Zoya was framed — combine 73 with Chemistry suffix!'
+      },
+      {
+        id: 'override_console',
+        title: 'Camera Loop Console',
+        category: 'LOCKED MATRIX',
+        x: '70%',
+        y: '45%',
+        icon: isPuzzleSolved('Matrix') ? '💻' : '🔒',
+        evidenceTitle: 'Guard Console Override Log',
+        isKey: true,
+        type: 'puzzle_item',
+        isLocked: !isPuzzleSolved('Matrix'),
+        shortClue: 'Protected by 4-digit Security Matrix PIN.',
+        description: isPuzzleSolved('Matrix')
+          ? 'DECRYPTED! Tariq Mehmood\'s thumbprint ran the camera loop script at 00:04 AM!'
+          : 'Requires 4-digit Matrix PIN: Security Prefix (73) + Chemistry Suffix.',
+        deduction: 'Directly places Chief Officer Tariq at the crime!'
+      }
+    ];
+  } else if (locName.includes('chemistry')) {
+    roomTheme = {
+      accent: 'var(--emerald)',
+      glow: 'rgba(52, 211, 153, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #061b14 0%, #0d2a20 50%, #050a14 100%)',
+      badge: 'HARD CASE • CHEMISTRY FORENSICS WING'
+    };
+    hotspots = [
+      {
+        id: 'acid_bin',
+        title: 'Acid-Etched Burner Tray',
+        category: 'CIPHER CLUE',
+        x: '36%',
+        y: '62%',
+        icon: '🧪',
+        evidenceTitle: 'Burned Acid-Lab Receipt',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Half-melted RFID cloner receipt.',
+        description: 'Charred receipt for blank RFID cloner kit. Suffix digits clearly read: 91.',
+        deduction: 'Combine with Security Prefix (73) -> 7391!'
+      },
+      {
+        id: 'elena_audit',
+        title: 'Symposium Attendance Log',
+        category: 'VERIFIED ALIBI',
+        x: '72%',
+        y: '50%',
+        icon: '📋',
+        evidenceTitle: 'Elena\'s Symposium Roll',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Signed auditorium speaker ledger.',
+        description: 'Confirms Dr. Elena Rostova was lecturing live to 80 students until 01:30 AM.',
+        deduction: 'Clears Elena of suspicion.'
+      }
+    ];
+  } else if (locName.includes('garage')) {
+    roomTheme = {
+      accent: 'var(--cyan)',
+      glow: 'rgba(34, 211, 238, 0.4)',
+      bgGradient: 'linear-gradient(135deg, #07101f 0%, #101e33 50%, #050811 100%)',
+      badge: 'HARD CASE • UNDERGROUND GARAGE B2'
+    };
+    hotspots = [
+      {
+        id: 'suv_tracks',
+        title: 'Security SUV #04 Tire Tracks',
+        category: 'KEY EVIDENCE',
+        x: '48%',
+        y: '68%',
+        icon: '🚙',
+        evidenceTitle: 'Garage Gate Tire & Mud Cast',
+        isKey: true,
+        type: 'evidence',
+        shortClue: 'Fresh heavy tire marks near gate.',
+        description: 'Security SUV #04 (assigned exclusively to Tariq) exited underground bay at 00:22 AM—NOT patrolling the south gate!',
+        deduction: 'Shatters Tariq\'s south-gate patrol alibi!'
+      }
+    ];
+  } else if (locName.includes('helipad') || locName.includes('rooftop')) {
+    roomTheme = {
+      accent: 'var(--primary)',
+      glow: 'rgba(139, 92, 246, 0.45)',
+      bgGradient: 'linear-gradient(135deg, #0b081f 0%, #1a1038 50%, #060914 100%)',
+      badge: 'HARD CASE • ROOFTOP HELIPAD'
+    };
+    hotspots = [
+      {
+        id: 'drone_blackbox',
+        title: 'Drone Launch Telemetry',
+        category: 'CIPHER CLUE',
+        x: '32%',
+        y: '55%',
+        icon: '🛸',
+        evidenceTitle: 'Drone Launch Blackbox',
+        isKey: false,
+        type: 'evidence',
+        shortClue: 'Signal header left on launch pad.',
+        description: 'Autonomous drone lifted off at 00:18 AM. Header: PHANTOM_PROTOCOL_91.',
+        deduction: 'Hint for Drone Passkey: phantom91vault!'
+      },
+      {
+        id: 'drone_relay',
+        title: 'Encrypted Satellite Relay',
+        category: 'LOCKED PAYLOAD',
+        x: '68%',
+        y: '46%',
+        icon: isPuzzleSolved('Drone') ? '📡' : '🔒',
+        evidenceTitle: 'Decrypted Drone Payload',
+        isKey: true,
+        type: 'puzzle_item',
+        isLocked: !isPuzzleSolved('Drone'),
+        shortClue: 'Needs Drone Relay Passkey.',
+        description: isPuzzleSolved('Drone')
+          ? 'PAYLOAD CRACKED! Accreditation keys dumped externally to ruin the Dean\'s department!'
+          : 'Crack Drone Relay Decryption Key (phantom91vault) in Mini-Games!',
+        deduction: 'Confirms deliberate Revenge sabotage.'
+      }
+    ];
   } else {
     // Faculty Office
     roomTheme = {
@@ -466,7 +898,42 @@ export const InteractiveSceneExplorer = ({
         </div>
 
         {/* Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          {/* 3-Mode Detective Vision Switcher */}
+          <div style={{
+            display: 'inline-flex',
+            backgroundColor: 'rgba(255,255,255,0.06)',
+            padding: '0.2rem',
+            borderRadius: '9999px',
+            border: '1px solid var(--glass-border)',
+            gap: '0.2rem'
+          }}>
+            {[
+              { id: 'flashlight', label: '🔦 Flashlight' },
+              { id: 'uv', label: '🟣 UV Light' },
+              { id: 'normal', label: '👁️ Lights ON' }
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => { sfx.playClick(); setVisionMode(m.id); }}
+                style={{
+                  padding: '0.28rem 0.65rem',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: visionMode === m.id ? 'var(--primary)' : 'transparent',
+                  color: visionMode === m.id ? '#fff' : 'var(--text-muted)',
+                  fontSize: '0.72rem',
+                  fontFamily: 'var(--font-tech)',
+                  cursor: 'pointer',
+                  fontWeight: 700
+                }}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             className="btn btn-secondary btn-sm"
@@ -495,6 +962,8 @@ export const InteractiveSceneExplorer = ({
 
       {/* Main Interactive Room Canvas */}
       <div
+        onMouseMove={handlePointerMove}
+        onTouchMove={handlePointerMove}
         style={{
           flexGrow: 1,
           position: 'relative',
@@ -531,8 +1000,149 @@ export const InteractiveSceneExplorer = ({
           </radialGradient>
           <ellipse cx="500" cy="220" rx="420" ry="240" fill="url(#lampGlow)" />
 
+          {/* CASE 002 ROOM 1: MAIN SERVER VAULT */}
+          {locName.includes('vault') && (
+            <g>
+              {/* Mainframe Server Racks */}
+              <rect x="50" y="140" width="130" height="300" rx="6" fill="#030712" stroke="#22D3EE" strokeWidth="2" />
+              <line x1="60" y1="190" x2="170" y2="190" stroke="#1f2937" strokeWidth="2" />
+              <line x1="60" y1="250" x2="170" y2="250" stroke="#1f2937" strokeWidth="2" />
+              <line x1="60" y1="310" x2="170" y2="310" stroke="#1f2937" strokeWidth="2" />
+              <line x1="60" y1="370" x2="170" y2="370" stroke="#1f2937" strokeWidth="2" />
+              <circle cx="75" cy="165" r="4" fill="#ef4444" />
+              <circle cx="95" cy="165" r="4" fill="#ef4444" />
+              <text x="110" y="170" fill="#ef4444" fontFamily="monospace" fontSize="9">ALERT</text>
+
+              {/* Center Mainframe Screen with Ransomware Alert */}
+              <rect x="300" y="120" width="400" height="180" rx="8" fill="#05050d" stroke="#ef4444" strokeWidth="3" />
+              <rect x="315" y="135" width="370" height="150" fill="#180408" />
+              <text x="330" y="170" fill="#f43f5e" fontFamily="monospace" fontSize="16" fontWeight="bold">!!! RANSOMWARE ENCRYPTED !!!</text>
+              <text x="330" y="200" fill="#fda4af" fontFamily="monospace" fontSize="12">ACADEMIC EXAM DATABASE LOCKED</text>
+              <text x="330" y="225" fill="#fde047" fontFamily="monospace" fontSize="11">RANSOM: 5 BITCOIN BY MONDAY 08:00 AM</text>
+              <text x="330" y="250" fill="#64748b" fontFamily="monospace" fontSize="10">LOCAL TRIGGER VIA TERMINAL 2 @ 01:58 AM</text>
+
+              {/* Vault Biometric Door on Right */}
+              <rect x="820" y="140" width="120" height="300" rx="8" fill="#1e293b" stroke="#64748b" strokeWidth="3" />
+              <rect x="850" y="260" width="35" height="50" rx="4" fill="#090d16" stroke="#ef4444" strokeWidth="2" />
+              <circle cx="867" cy="285" r="8" fill="#450a0a" stroke="#ef4444" strokeWidth="1.5" />
+              <text x="835" y="335" fill="#f87171" fontFamily="monospace" fontSize="9">[POWER OFFLINE]</text>
+
+              {/* Console Desks */}
+              <polygon points="180,380 440,380 400,500 130,500" fill="#0f172a" stroke="#22D3EE" strokeWidth="2" />
+              <rect x="220" y="320" width="110" height="60" rx="4" fill="#020617" stroke="#22D3EE" strokeWidth="1.5" />
+              <text x="230" y="350" fill="#22D3EE" fontFamily="monospace" fontSize="9">&gt; TERMINAL 2</text>
+              <text x="230" y="365" fill="#f43f5e" fontFamily="monospace" fontSize="8">&gt; USB INJECTOR</text>
+
+              {/* Terminal 1 / Recovery Console */}
+              <polygon points="560,380 820,380 780,500 510,500" fill="#0f172a" stroke="#7C5CFF" strokeWidth="2" />
+              <rect x="620" y="320" width="110" height="60" rx="4" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
+              <text x="630" y="350" fill="#c084fc" fontFamily="monospace" fontSize="9">&gt; RECOVERY SHELL</text>
+              <text x="630" y="365" fill="#eab308" fontFamily="monospace" fontSize="8">&gt; PORT LOCKED</text>
+            </g>
+          )}
+
+          {/* CASE 002 ROOM 2: HIGH-VOLTAGE BREAKER ROOM */}
+          {locName.includes('breaker') && (
+            <g>
+              {/* Transformer Unit */}
+              <rect x="80" y="160" width="160" height="280" rx="8" fill="#1e1b18" stroke="#f59e0b" strokeWidth="3" />
+              <line x1="90" y1="220" x2="230" y2="220" stroke="#451a03" strokeWidth="3" />
+              <line x1="90" y1="300" x2="230" y2="300" stroke="#451a03" strokeWidth="3" />
+              <text x="95" y="195" fill="#f59e0b" fontFamily="monospace" fontSize="13" fontWeight="bold">DANGER: 10,000V</text>
+
+              {/* Main Breaker Panel on Back Wall */}
+              <rect x="320" y="120" width="360" height="220" rx="8" fill="#27272a" stroke="#d4d4d8" strokeWidth="4" />
+              <rect x="340" y="140" width="60" height="90" rx="4" fill="#18181b" stroke="#22c55e" strokeWidth="2" />
+              <text x="352" y="180" fill="#22c55e" fontSize="14" fontWeight="bold">#1 ON</text>
+              <rect x="420" y="140" width="60" height="90" rx="4" fill="#18181b" stroke="#22c55e" strokeWidth="2" />
+              <text x="432" y="180" fill="#22c55e" fontSize="14" fontWeight="bold">#2 ON</text>
+              <rect x="500" y="140" width="60" height="90" rx="4" fill="#18181b" stroke="#22c55e" strokeWidth="2" />
+              <text x="512" y="180" fill="#22c55e" fontSize="14" fontWeight="bold">#3 ON</text>
+
+              {/* Breaker #4 (TRIPPED DOWN) */}
+              <rect x="580" y="140" width="70" height="90" rx="4" fill="#450a0a" stroke="#ef4444" strokeWidth="3" />
+              <text x="588" y="180" fill="#ef4444" fontSize="14" fontWeight="bold">#4 OFF</text>
+              <text x="588" y="210" fill="#fca5a5" fontSize="8">[TRIPPED]</text>
+              <text x="340" y="260" fill="#fde047" fontFamily="monospace" fontSize="11">&gt; BREAKER #4: VAULT POWER SABOTAGE @ 01:52 AM</text>
+              <text x="340" y="280" fill="#a1a1aa" fontFamily="monospace" fontSize="9">&gt; AUTH CARD: ZAYN FAROOQ (#8821)</text>
+
+              {/* Diesel Generator Panel on Right */}
+              <rect x="740" y="160" width="180" height="260" rx="8" fill="#1c1917" stroke="#38bdf8" strokeWidth="2" />
+              <rect x="760" y="190" width="140" height="60" fill="#0c4a6e" />
+              <text x="770" y="215" fill="#38bdf8" fontFamily="monospace" fontSize="10">DIESEL AUXILIARY</text>
+              <text x="770" y="235" fill="#34d399" fontFamily="monospace" fontSize="9">&gt; BILAL ENGAGED 01:55</text>
+            </g>
+          )}
+
+          {/* CASE 002 ROOM 3: CYBER DEFENSE LAB */}
+          {locName.includes('cyber') && (
+            <g>
+              {/* Multi-Screen Pen-Testing Desk */}
+              <polygon points="200,340 800,340 740,490 150,490" fill="#180b2b" stroke="#a855f7" strokeWidth="3" />
+              {/* Large Monitor 1 */}
+              <rect x="250" y="210" width="140" height="90" rx="5" fill="#030712" stroke="#a855f7" strokeWidth="2" />
+              <rect x="260" y="220" width="120" height="70" fill="#1e1035" />
+              <text x="270" y="245" fill="#c084fc" fontFamily="monospace" fontSize="9">PEN-TEST SUITE</text>
+              <text x="270" y="265" fill="#34d399" fontFamily="monospace" fontSize="8">TARGET: 127.0.0.1</text>
+              <text x="270" y="280" fill="#38bdf8" fontFamily="monospace" fontSize="7">[SANDBOX ISOLATED]</text>
+
+              {/* Large Monitor 2: Wireshark Stream */}
+              <rect x="430" y="190" width="160" height="110" rx="5" fill="#030712" stroke="#22d3ee" strokeWidth="2" />
+              <rect x="440" y="200" width="140" height="90" fill="#082f49" />
+              <text x="450" y="225" fill="#38bdf8" fontFamily="monospace" fontSize="9">PACKET CAPTURE</text>
+              <text x="450" y="245" fill="#fde047" fontFamily="monospace" fontSize="8">ANOMALY: BASEMENT HUB</text>
+              <text x="450" y="265" fill="#a5f3fc" fontFamily="monospace" fontSize="7">ARP SPOOF DETECTED</text>
+
+              {/* Monitor 3 */}
+              <rect x="630" y="210" width="130" height="90" rx="5" fill="#030712" stroke="#ec4899" strokeWidth="2" />
+              <rect x="640" y="220" width="110" height="70" fill="#2e081d" />
+              <text x="650" y="250" fill="#f472b6" fontFamily="monospace" fontSize="9">PROF. VANCE</text>
+              <text x="650" y="270" fill="#fbcfe8" fontFamily="monospace" fontSize="8">DEFENSE LAB</text>
+
+              {/* Disciplinary Memo on Desk */}
+              <rect x="620" y="370" width="70" height="45" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" />
+              <text x="628" y="390" fill="#dc2626" fontSize="7" fontWeight="bold">BUDGET MEMO</text>
+              <text x="628" y="405" fill="#1e293b" fontSize="6">ETHICAL HACKING</text>
+            </g>
+          )}
+
+          {/* CASE 002 ROOM 4: BASEMENT NETWORK HUB */}
+          {(locName.includes('basement') || locName.includes('hub')) && (
+            <g>
+              {/* Subterranean Conduits & Cable Trunks */}
+              <rect x="80" y="90" width="840" height="20" fill="#18181b" stroke="#3f3f46" />
+              <line x1="120" y1="110" x2="120" y2="400" stroke="#f97316" strokeWidth="4" />
+              <line x1="140" y1="110" x2="140" y2="400" stroke="#0ea5e9" strokeWidth="4" />
+              <line x1="160" y1="110" x2="160" y2="400" stroke="#22c55e" strokeWidth="4" />
+
+              {/* Maintenance Workbench on Left */}
+              <polygon points="180,360 480,360 440,490 120,490" fill="#14211b" stroke="#10b981" strokeWidth="2" />
+              {/* Rubber ducky open box */}
+              <rect x="220" y="325" width="60" height="35" rx="3" fill="#18181b" stroke="#f59e0b" strokeWidth="1.5" />
+              <text x="228" y="345" fill="#f59e0b" fontFamily="monospace" fontSize="7">USB INJECT</text>
+              {/* Sticky note */}
+              <rect x="300" y="325" width="45" height="40" fill="#fef08a" stroke="#ca8a04" strokeWidth="1" />
+              <text x="305" y="342" fill="#1c1917" fontFamily="sans-serif" fontSize="7" fontWeight="bold">PORT:</text>
+              <text x="305" y="356" fill="#dc2626" fontFamily="monospace" fontSize="10" fontWeight="bold">8044</text>
+
+              {/* Zayn's Encrypted Equipment Locker on Right */}
+              <rect x="680" y="160" width="180" height="280" rx="6" fill="#0f172a" stroke="#10b981" strokeWidth="3" />
+              <line x1="770" y1="160" x2="770" y2="440" stroke="#1e293b" strokeWidth="2" />
+              <rect x="710" y="270" width="30" height="40" rx="3" fill="#020617" stroke="#10b981" strokeWidth="1.5" />
+              <circle cx="725" cy="290" r="5" fill="#052e16" stroke="#34d399" />
+              <text x="695" y="210" fill="#34d399" fontFamily="monospace" fontSize="10">ZAYN'S LOCKER</text>
+              <text x="695" y="230" fill="#6ee7b7" fontFamily="monospace" fontSize="8">[ENCRYPTED]</text>
+
+              {/* Telecom ISP Subpoena on Bench */}
+              <rect x="420" y="420" width="80" height="55" rx="2" fill="#fff" opacity="0.9" stroke="#94a3b8" />
+              <text x="430" y="440" fill="#0f172a" fontSize="8" fontWeight="bold">ISP AUDIT</text>
+              <text x="430" y="455" fill="#dc2626" fontSize="7">0 BYTES TRAFFIC</text>
+              <text x="430" y="468" fill="#475569" fontSize="6">ALIBI FALSE</text>
+            </g>
+          )}
+
           {/* ROOM 1: COMPUTER LAB 3 */}
-          {locName.includes('lab') && (
+          {locName.includes('lab') && !locName.includes('cyber') && (
             <g>
               {/* Server Racks with Blinking LEDs */}
               <rect x="40" y="140" width="120" height="300" rx="8" fill="#0f172a" stroke="#22D3EE" strokeWidth="2" />
@@ -676,8 +1286,8 @@ export const InteractiveSceneExplorer = ({
             </g>
           )}
 
-          {/* ROOM 4: FACULTY OFFICE */}
-          {!locName.includes('lab') && !locName.includes('café') && !locName.includes('cafe') && !locName.includes('parking') && (
+          {/* ROOM 4: FACULTY OFFICE (Case #001) */}
+          {!locName.includes('lab') && !locName.includes('café') && !locName.includes('cafe') && !locName.includes('parking') && !locName.includes('vault') && !locName.includes('breaker') && !locName.includes('cyber') && !locName.includes('basement') && !locName.includes('hub') && (
             <g>
               {/* Rich Mahogany Executive Desk */}
               <polygon points="240,340 780,340 710,500 180,500" fill="#2d1305" stroke="#a855f7" strokeWidth="3" />
@@ -816,6 +1426,22 @@ export const InteractiveSceneExplorer = ({
             </motion.div>
           );
         })}
+
+        {/* Dark-Room Flashlight / UV Blacklight Beam Mask Overlay */}
+        {visionMode !== 'normal' && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 25,
+              background:
+                visionMode === 'flashlight'
+                  ? `radial-gradient(circle 210px at ${cursorPos.x}% ${cursorPos.y}%, rgba(255, 250, 220, 0.08) 0%, rgba(2, 4, 16, 0.45) 55%, rgba(2, 4, 16, 0.92) 100%)`
+                  : `radial-gradient(circle 220px at ${cursorPos.x}% ${cursorPos.y}%, rgba(192, 132, 252, 0.25) 0%, rgba(88, 28, 135, 0.55) 60%, rgba(12, 4, 28, 0.92) 100%)`
+            }}
+          />
+        )}
       </div>
 
       {/* Forensic Clue Inspection Drawer Modal */}
