@@ -547,8 +547,8 @@ export const MindPalaceBoard = ({ isOpen, onClose, caseNumber = "CASE #001" }) =
           {/* Two Columns: Suspect Claims (Left) vs Evidence Pins (Right) */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1fr minmax(50px, 14%) 1fr',
-            gap: '0.75rem',
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(20px, 8%) minmax(0, 1fr)',
+            gap: '0.45rem',
             alignItems: 'center',
             position: 'relative',
             zIndex: 10

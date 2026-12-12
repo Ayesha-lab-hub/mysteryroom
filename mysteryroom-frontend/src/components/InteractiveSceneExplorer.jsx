@@ -973,7 +973,7 @@ export const InteractiveSceneExplorer = ({
           boxShadow: `0 0 40px rgba(0, 0, 0, 0.8), 0 0 25px ${roomTheme.glow}`,
           background: roomTheme.bgGradient,
           cursor: 'crosshair',
-          minHeight: '420px'
+          minHeight: '260px'
         }}
       >
         {/* SVG Atmospheric Room Art */}

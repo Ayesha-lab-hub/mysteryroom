@@ -88,8 +88,8 @@ export const Landing = () => {
     }}>
       <div className="container" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        gap: '3rem',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
+        gap: '2.25rem',
         alignItems: 'center'
       }}>
         {/* Left Side: Animated Hero Showcase */}

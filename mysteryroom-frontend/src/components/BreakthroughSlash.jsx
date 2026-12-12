@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Sparkles } from 'lucide-react';
 import { sfx } from '../utils/soundEffects';
@@ -10,30 +10,40 @@ export const BreakthroughSlash = ({
   badge = "EVIDENCE CORROBORATION",
   onComplete
 }) => {
+  const onCompleteRef = useRef(onComplete);
   useEffect(() => {
-    if (isOpen) {
-      sfx.playBreakthrough();
-      const timer = setTimeout(() => {
-        if (onComplete) onComplete();
-      }, 1600);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, onComplete]);
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    sfx.playBreakthrough();
+    const timer = setTimeout(() => {
+      if (onCompleteRef.current) onCompleteRef.current();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
-      <div style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        pointerEvents: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden'
-      }}>
+      <div
+        onClick={() => {
+          if (onCompleteRef.current) onCompleteRef.current();
+        }}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          pointerEvents: 'auto',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden'
+        }}
+      >
         {/* Backdrop flash */}
         <motion.div
           initial={{ opacity: 0 }}

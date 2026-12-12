@@ -587,6 +587,17 @@ a:hover {
     padding: 0.5rem !important;
   }
 
+  .modal-overlay .glass-card {
+    max-height: 94vh !important;
+    padding: 0 !important;
+  }
+
+  /* Responsive grid prevention for horizontal overflow */
+  html, body {
+    overflow-x: clip !important;
+    touch-action: manipulation;
+  }
+
   /* Hide scrollbars on horizontal scroll tabs */
   div[style*="overflow-x: auto"],
   div[style*="overflowX: auto"],

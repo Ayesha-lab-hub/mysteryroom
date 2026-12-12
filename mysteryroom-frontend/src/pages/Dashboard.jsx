@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { investigationsApi } from '../api/investigationsApi';
@@ -169,6 +169,10 @@ export const Dashboard = () => {
     }
     return result;
   };
+
+  const handleBreakthroughComplete = useCallback(() => {
+    setBreakthroughData((prev) => ({ ...prev, isOpen: false }));
+  }, []);
 
   const handleTabChange = (tabId) => {
     sfx.playClick();
@@ -678,8 +682,8 @@ export const Dashboard = () => {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                gap: '1.5rem'
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                gap: '1.25rem'
               }}>
                 {dashboard.locations.map((loc) => (
                   <LocationCard
@@ -740,8 +744,8 @@ export const Dashboard = () => {
               ) : (
                 <div style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                  gap: '1.5rem'
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                  gap: '1.25rem'
                 }}>
                   {dashboard.discoveredEvidence.map((ev) => (
                     <EvidenceCard
@@ -783,8 +787,8 @@ export const Dashboard = () => {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-                gap: '1.5rem'
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                gap: '1.25rem'
               }}>
                 {dashboard.suspects.map((suspect) => (
                   <SuspectCard
@@ -815,8 +819,8 @@ export const Dashboard = () => {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-                gap: '1.5rem'
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                gap: '1.25rem'
               }}>
                 {dashboard.puzzles.map((puzzle) => (
                   <PuzzleCard
@@ -863,7 +867,7 @@ export const Dashboard = () => {
         title={breakthroughData.title}
         subtitle={breakthroughData.subtitle}
         badge={breakthroughData.badge}
-        onComplete={() => setBreakthroughData(prev => ({ ...prev, isOpen: false }))}
+        onComplete={handleBreakthroughComplete}
       />
 
       {/* Noir Animated Crime Replay Movie Cutscene */}
